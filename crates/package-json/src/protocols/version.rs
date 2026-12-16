@@ -19,6 +19,15 @@ static GITHUB: LazyLock<Regex> = LazyLock::new(|| {
 static GIT_SCP: LazyLock<Regex> =
     LazyLock::new(|| Regex::new("^[A-Za-z0-9_.-]+@[A-Za-z0-9_.-]+:").unwrap());
 
+// npm ignores a `v` prefix on a version or range, like `v1.2.3`, `v1.x`, or `v1 <3`,
+// while anything else is a tag, like `v1-latest` or `vnext`
+static PREFIXED_VERSION: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        "^v[0-9]+(?:[.](?:[0-9]+|[xX*])(?:[.](?:[0-9]+(?:[-+][0-9A-Za-z.+-]+)?|[xX*]))?)?(?: |$)",
+    )
+    .unwrap()
+});
+
 // https://docs.npmjs.com/cli/v10/configuring-npm/package-json#local-paths
 fn is_local_path(value: &str) -> bool {
     let bytes = value.as_bytes();
@@ -201,7 +210,9 @@ impl FromStr for VersionProtocol {
         }
 
         // Better way to capture tags?
-        if value.chars().next().is_some_and(|ch| ch.is_alphabetic()) {
+        if value.chars().next().is_some_and(|ch| ch.is_alphabetic())
+            && !PREFIXED_VERSION.is_match(value)
+        {
             return Ok(VersionProtocol::Tag(value.to_owned()));
         }
 

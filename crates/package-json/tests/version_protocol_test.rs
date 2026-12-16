@@ -198,6 +198,40 @@ fn version_meta() {
 }
 
 #[test]
+fn version_prefix() {
+    for (value, version) in [
+        ("v1.2.3", "1.2.3"),
+        ("v11.0.0", "11.0.0"),
+        ("v1.2.3-beta.1", "1.2.3-beta.1"),
+        ("v1.2.3+build", "1.2.3+build"),
+    ] {
+        let exp = VersionProtocol::Version(Version::parse(version).unwrap());
+
+        assert_eq!(VersionProtocol::from_str(value).unwrap(), exp, "{value}");
+        assert_eq!(exp.to_string(), version);
+    }
+
+    // Without a prefix is the same
+    for value in [
+        "v11",
+        "v1.2",
+        "v1.x",
+        "v1.*",
+        "v1.2.x",
+        "v1.2.3 <2",
+        "v1 <3",
+        "v1 || v2",
+        "v1 - v2",
+    ] {
+        assert_eq!(
+            VersionProtocol::from_str(value).unwrap(),
+            VersionProtocol::from_str(&value.replace('v', "")).unwrap(),
+            "{value}"
+        );
+    }
+}
+
+#[test]
 fn version_build() {
     let exp = VersionProtocol::Version(Version::parse("2.0.4+20210327").unwrap());
 
@@ -226,6 +260,35 @@ fn range() {
 
     assert_eq!(VersionProtocol::from_str(">=4.8.4 <6.0.0").unwrap(), exp);
     assert_eq!(exp.to_string(), ">=4.8.4 <6.0.0");
+}
+
+#[test]
+fn range_tilde_alias() {
+    for (value, req) in [
+        ("~>1.10.0", "~1.10.0"),
+        ("~> 1.10.0", "~1.10.0"),
+        ("~ >1.10.0", "~1.10.0"),
+        ("~>1.10", "~1.10"),
+        ("~> 1", "~1"),
+    ] {
+        let exp = VersionProtocol::Requirement(Requirement::parse(req).unwrap());
+
+        assert_eq!(VersionProtocol::from_str(value).unwrap(), exp, "{value}");
+        assert_eq!(exp.to_string(), req);
+    }
+
+    let exp = VersionProtocol::Range(Range::parse("~1 || ~2.1").unwrap());
+
+    assert_eq!(VersionProtocol::from_str("~>1 || ~> 2.1").unwrap(), exp);
+    assert_eq!(exp.to_string(), "~1 || ~2.1");
+
+    let exp = VersionProtocol::Range(Range::parse(">=1 ~1.10.0").unwrap());
+
+    assert_eq!(VersionProtocol::from_str(">=1 ~> 1.10.0").unwrap(), exp);
+    assert_eq!(exp.to_string(), ">=1 ~1.10.0");
+
+    // Dangling operator
+    assert!(VersionProtocol::parse("~>").is_err());
 }
 
 #[test]
@@ -292,11 +355,22 @@ fn tag() {
 }
 
 #[test]
-fn tag_version() {
-    let exp = VersionProtocol::Tag("v1.2.3".into());
+fn tag_not_version() {
+    for value in [
+        "v",
+        "vnext",
+        "version",
+        "v1-latest",
+        "v1.2-beta",
+        "v1beta",
+        "v1.2.3.4",
+        "V1.2.3",
+    ] {
+        let exp = VersionProtocol::Tag(value.into());
 
-    assert_eq!(VersionProtocol::from_str("v1.2.3").unwrap(), exp);
-    assert_eq!(exp.to_string(), "v1.2.3");
+        assert_eq!(VersionProtocol::from_str(value).unwrap(), exp, "{value}");
+        assert_eq!(exp.to_string(), value);
+    }
 }
 
 #[test]
