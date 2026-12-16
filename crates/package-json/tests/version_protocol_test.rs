@@ -300,6 +300,28 @@ fn range_partial_bounds() {
 }
 
 #[test]
+fn range_whitespace() {
+    for (value, expected) in [
+        ("^16.8 ||\u{a0}17.x", "^16.8 || 17.x"),
+        (">=1\u{a0}<2", ">=1 <2"),
+        (">=\u{a0}1.2.3", ">=1.2.3"),
+        (">=1\t<2", ">=1 <2"),
+        (">=1\n  <2", ">=1 <2"),
+        ("1.2\u{a0}-\u{a0}2", "1.2 - 2"),
+        ("v1\u{a0}<3", "v1 <3"),
+        ("\u{a0}1.2.3\u{a0}", "1.2.3"),
+    ] {
+        let exp = VersionProtocol::from_str(expected).unwrap();
+
+        assert!(!matches!(
+            exp,
+            VersionProtocol::Tag(_) | VersionProtocol::Unknown(_)
+        ));
+        assert_eq!(VersionProtocol::from_str(value).unwrap(), exp, "{value:?}");
+    }
+}
+
+#[test]
 fn range_spacing() {
     let exp = VersionProtocol::Requirement(Requirement::parse(">1.2.3").unwrap());
 
