@@ -36,11 +36,17 @@ pub(crate) fn parse_range(value: &str) -> Result<Range, SpecError> {
                     continue;
                 }
 
-                if op.is_empty() && Version::parse(part).is_ok() {
-                    reqs.push(format!("={part}"));
+                let req = if op.is_empty() && Version::parse(part).is_ok() {
+                    format!("={part}")
                 } else {
-                    reqs.push(format!("{op}{part}"));
-                }
+                    format!("{op}{part}")
+                };
+
+                // npm supports `~>` as an alias for `~`
+                reqs.push(match req.strip_prefix("~>") {
+                    Some(version) => format!("~{version}"),
+                    None => req,
+                });
 
                 op.clear();
             }
