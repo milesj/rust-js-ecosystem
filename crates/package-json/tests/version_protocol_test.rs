@@ -437,6 +437,14 @@ fn workspace() {
     assert_eq!(VersionProtocol::from_str("workspace:^1.5.0").unwrap(), exp);
     assert_eq!(exp.to_string(), "workspace:^1.5.0");
 
+    let exp = VersionProtocol::Workspace(WorkspaceProtocol::File("packages/@scope/foo".into()));
+
+    assert_eq!(
+        VersionProtocol::from_str("workspace:packages/@scope/foo").unwrap(),
+        exp
+    );
+    assert_eq!(exp.to_string(), "workspace:packages/@scope/foo");
+
     let exp = VersionProtocol::from_str("workspace:**");
     assert!(exp.is_err());
 }
@@ -523,6 +531,35 @@ fn local_path() {
         assert_eq!(VersionProtocol::from_str(path).unwrap(), exp, "{path}");
         assert_eq!(exp.to_string(), path);
     }
+}
+
+#[test]
+fn local_tarball() {
+    for path in [
+        "foo.tgz",
+        "foo-1.2.3.tar.gz",
+        "1.2.3.tar.gz",
+        "FOO.TGZ",
+        "foo.tar",
+        "deps/foo.tgz",
+        "deps/nested/foo.tgz",
+        "@scope/foo.tgz",
+    ] {
+        let exp = VersionProtocol::Path(PathBuf::from(path));
+
+        assert_eq!(VersionProtocol::from_str(path).unwrap(), exp, "{path}");
+        assert_eq!(exp.to_string(), path);
+    }
+
+    // Not a file
+    assert_eq!(
+        VersionProtocol::from_str("user/repo#v1.tgz").unwrap(),
+        VersionProtocol::GitHub {
+            reference: Some("v1.tgz".into()),
+            owner: "user".into(),
+            repo: "repo".into(),
+        }
+    );
 }
 
 #[test]

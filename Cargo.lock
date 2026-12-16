@@ -79,6 +79,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "bun_ecosystem"
+version = "0.1.0"
+dependencies = [
+ "bun_ecosystem",
+ "indexmap",
+ "json-strip-comments",
+ "nodejs_package_json",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "starbase_sandbox",
+]
+
+[[package]]
 name = "castaway"
 version = "0.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -41,6 +41,14 @@ fn is_local_path(value: &str) -> bool {
             && matches!(bytes[2], b'/' | b'\\')
 }
 
+// While npm treats `deps/foo.tgz` as a GitHub repository, other package managers don't
+fn is_local_tarball(value: &str) -> bool {
+    let value = value.to_ascii_lowercase();
+
+    !value.contains([':', '#'])
+        && (value.ends_with(".tgz") || value.ends_with(".tar.gz") || value.ends_with(".tar"))
+}
+
 fn parse_git(value: &str) -> VersionProtocol {
     let (url, reference) = match value.split_once('#') {
         Some((url, reference)) => (url, Some(reference.to_owned())),
@@ -195,6 +203,11 @@ impl FromStr for VersionProtocol {
 
         if GIT_SCP.is_match(value) {
             return Ok(parse_git(value));
+        }
+
+        // Before GitHub and tags, as a file name looks like one, like `foo.tgz`
+        if is_local_tarball(value) {
+            return Ok(VersionProtocol::Path(PathBuf::from(value)));
         }
 
         if let Some(caps) = GITHUB.captures(value) {
