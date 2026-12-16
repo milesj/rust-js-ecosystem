@@ -22,10 +22,8 @@ static GIT_SCP: LazyLock<Regex> =
 // npm ignores a `v` prefix on a version or range, like `v1.2.3`, `v1.x`, or `v1 <3`,
 // while anything else is a tag, like `v1-latest` or `vnext`
 static PREFIXED_VERSION: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-        "^v[0-9]+(?:[.](?:[0-9]+|[xX*])(?:[.](?:[0-9]+(?:[-+][0-9A-Za-z.+-]+)?|[xX*]))?)?(?: |$)",
-    )
-    .unwrap()
+    Regex::new("^v[0-9]+(?:[.](?:[0-9]+|[xX*])(?:[.](?:[0-9]+(?:[-+][0-9A-Za-z.+-]+)?|[xX*]))?)?$")
+        .unwrap()
 });
 
 // https://docs.npmjs.com/cli/v10/configuring-npm/package-json#local-paths
@@ -39,6 +37,14 @@ fn is_local_path(value: &str) -> bool {
             && bytes[0].is_ascii_alphabetic()
             && bytes[1] == b':'
             && matches!(bytes[2], b'/' | b'\\')
+}
+
+// While npm treats `deps/foo.tgz` as a GitHub repository, other package managers don't
+fn is_local_tarball(value: &str) -> bool {
+    let value = value.to_ascii_lowercase();
+
+    !value.contains([':', '#'])
+        && (value.ends_with(".tgz") || value.ends_with(".tar.gz") || value.ends_with(".tar"))
 }
 
 fn parse_git(value: &str) -> VersionProtocol {
@@ -197,6 +203,11 @@ impl FromStr for VersionProtocol {
             return Ok(parse_git(value));
         }
 
+        // Before GitHub and tags, as a file name looks like one, like `foo.tgz`
+        if is_local_tarball(value) {
+            return Ok(VersionProtocol::Path(PathBuf::from(value)));
+        }
+
         if let Some(caps) = GITHUB.captures(value) {
             return Ok(VersionProtocol::GitHub {
                 owner: caps.name("owner").unwrap().as_str().to_owned(),
@@ -211,7 +222,10 @@ impl FromStr for VersionProtocol {
 
         // Better way to capture tags?
         if value.chars().next().is_some_and(|ch| ch.is_alphabetic())
-            && !PREFIXED_VERSION.is_match(value)
+            && !value
+                .split_whitespace()
+                .next()
+                .is_some_and(|version| PREFIXED_VERSION.is_match(version))
         {
             return Ok(VersionProtocol::Tag(value.to_owned()));
         }

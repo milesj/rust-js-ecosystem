@@ -4,6 +4,9 @@ use version_spec::{Clause, Op, Range, Requirement, SpecError, Version};
 // version without an operator is an exact match, like the `1.2.3` in `1.2.3 || 2`,
 // instead of `~`, and a bounded range may use partial versions, like `1.2 - 2`
 pub(crate) fn parse_range(value: &str) -> Result<Range, SpecError> {
+    // Any whitespace is a separator, including a tab or non-breaking space
+    let value = value.replace(char::is_whitespace, " ");
+
     let value = value
         .split("||")
         .map(|clause| {

@@ -1,0 +1,24 @@
+[package]
+name = "bun_ecosystem"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Shapes and parsers for Bun files, like bun.lock."
+repository = "https://github.com/milesj/rust-js-ecosystem"
+
+[dependencies]
+nodejs_package_json = { version = "0.5.0", path = "../package-json" }
+indexmap = { workspace = true, features = ["serde"] }
+json-strip-comments = { workspace = true }
+rustc-hash = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true, features = ["preserve_order"] }
+
+[dev-dependencies]
+bun_ecosystem = { path = ".", features = ["protocols", "serialize"] }
+starbase_sandbox = { workspace = true }
+
+[features]
+default = []
+protocols = ["nodejs_package_json/protocols"]
+serialize = ["nodejs_package_json/serialize"]

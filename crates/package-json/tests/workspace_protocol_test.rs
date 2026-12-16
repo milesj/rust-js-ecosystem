@@ -183,8 +183,32 @@ fn file_with_at() {
 }
 
 #[test]
+fn file_from_workspace_root() {
+    for value in [
+        "packages/foo",
+        "packages/@scope/foo",
+        "packages/foo@1.2.3",
+        "packages/nested/foo",
+        "@scope/foo",
+        "@scope/nested/foo@1.2.3",
+        "2024/foo",
+        "docs",
+        "my-docs_v2",
+        "_docs",
+        "é",
+    ] {
+        let exp = WorkspaceProtocol::File(PathBuf::from(value));
+
+        assert_eq!(WorkspaceProtocol::from_str(value).unwrap(), exp, "{value}");
+        assert_eq!(exp.to_string(), value);
+    }
+}
+
+#[test]
 fn errors_file_with_alias() {
     assert!(WorkspaceProtocol::from_str("foo@../dir").is_err());
+    assert!(WorkspaceProtocol::from_str("foo@packages/dir").is_err());
+    assert!(WorkspaceProtocol::from_str("foo@dir").is_err());
 }
 
 #[test]
@@ -272,8 +296,14 @@ fn errors_invalid_requirement() {
 }
 
 #[test]
+fn errors_invalid_version() {
+    assert!(WorkspaceProtocol::from_str("1.foo.3").is_err());
+    assert!(WorkspaceProtocol::from_str("foo || bar").is_err());
+}
+
+#[test]
 fn errors_non_ascii() {
-    assert!(WorkspaceProtocol::from_str("é").is_err());
+    assert!(WorkspaceProtocol::from_str("^é").is_err());
     assert!(WorkspaceProtocol::from_str("foo@é").is_err());
 }
 

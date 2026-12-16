@@ -42,7 +42,7 @@ pub enum WorkspaceProtocol {
         alias: Option<String>,
         version: Option<Version>,
     },
-    // ../file
+    // ../file, or packages/file from the workspace root
     File(PathBuf),
     // >=1 <2, ^1 || ^2, etc
     Range {
@@ -61,6 +61,16 @@ pub enum WorkspaceProtocol {
     },
 }
 
+// Either `name` or `@scope/name`
+fn is_package_name(value: &str) -> bool {
+    match value.strip_prefix('@') {
+        Some(value) => value.split_once('/').is_some_and(|(scope, name)| {
+            !scope.is_empty() && !name.is_empty() && !name.contains('/')
+        }),
+        None => !value.contains('/'),
+    }
+}
+
 impl WorkspaceProtocol {
     pub fn parse(value: impl AsRef<str>) -> Result<Self, WorkspaceProtocolError> {
         Self::from_str(value.as_ref())
@@ -75,10 +85,11 @@ impl FromStr for WorkspaceProtocol {
         let mut value = value.trim();
 
         // https://pnpm.io/workspaces#referencing-workspace-packages-through-aliases
-        // An alias may start with a scope's `@`, but not a path character,
-        // so that a path containing an `@`, like `../@scope/pkg`, isn't split
+        // An alias may start with a scope's `@`, but not a path character, so that a path
+        // containing an `@`, like `../@scope/pkg` or `packages/@scope/pkg`, isn't split
         if !value.starts_with(['.', '_', '/'])
             && let Some((index, _)) = value.char_indices().skip(1).find(|(_, ch)| *ch == '@')
+            && is_package_name(&value[0..index])
         {
             alias = Some(value[0..index].to_owned());
             value = &value[index + 1..];
@@ -113,7 +124,7 @@ impl FromStr for WorkspaceProtocol {
                 }
             }
             // A path can't have an alias, so fall through to fail parsing
-            '.' | '/' if alias.is_none() => {
+            _ if alias.is_none() && (first == '.' || value.contains('/')) => {
                 return Ok(WorkspaceProtocol::File(PathBuf::from(value)));
             }
             _ => {}
@@ -124,7 +135,20 @@ impl FromStr for WorkspaceProtocol {
         }
 
         // Any other requirement or range, like `1`, `>=1.0.0`, or `>=1 <2`
-        let mut range = parse_range(value)?;
+        let mut range = match parse_range(value) {
+            Ok(range) => range,
+            Err(error) => {
+                // Otherwise a folder in the workspace root, like `docs`
+                if alias.is_none()
+                    && !first.is_ascii_digit()
+                    && !value.contains(['^', '~', '>', '<', '=', '*', '|', ' '])
+                {
+                    return Ok(WorkspaceProtocol::File(PathBuf::from(value)));
+                }
+
+                return Err(error.into());
+            }
+        };
 
         if range.clauses.is_empty() {
             return Ok(WorkspaceProtocol::Any { alias });
