@@ -5,7 +5,7 @@ use serde::forward_to_deserialize_any;
 use std::borrow::Cow;
 use thiserror::Error;
 use winnow::ascii::{line_ending, space0, till_line_ending};
-use winnow::combinator::{alt, cut_err, delimited, eof, fail, opt, repeat, separated};
+use winnow::combinator::{alt, cut_err, delimited, eof, fail, not, opt, repeat, separated};
 use winnow::error::{StrContext, StrContextValue};
 use winnow::prelude::*;
 use winnow::stream::Stream;
@@ -78,7 +78,15 @@ fn map<'a>(input: &mut &'a str, indent: usize) -> ModalResult<ClassicValue<'a>> 
         let (keys, value) = property(input, indent)?;
 
         for key in keys {
-            map.insert(key, value.clone());
+            match (map.get_mut(&key), &value) {
+                // Bun may write the same map multiple times, with different dependencies in each
+                (Some(ClassicValue::Map(existing)), ClassicValue::Map(value)) => {
+                    existing.extend(value.clone());
+                }
+                _ => {
+                    map.insert(key, value.clone());
+                }
+            }
         }
     }
 
@@ -164,9 +172,22 @@ fn string<'a>(input: &mut &'a str) -> ModalResult<Cow<'a, str>> {
 }
 
 fn bare_string<'a>(input: &mut &'a str) -> ModalResult<&'a str> {
+    let characters = repeat::<_, _, (), _, _>(
+        0..,
+        alt((
+            take_while(1.., |ch| !matches!(ch, ':' | ',' | ' ' | '\r' | '\n')).void(),
+            // Bun 1.2 and below doesn't quote a range with a colon, like `name@workspace:*`
+            (
+                ':',
+                not(alt((one_of([' ', '"', '\r', '\n']).void(), eof.void()))),
+            )
+                .void(),
+        )),
+    );
+
     (
         one_of(('a'..='z', 'A'..='Z', '0'..='9', '/', '.', '-')),
-        take_while(0.., |ch| !matches!(ch, ':' | ',' | ' ' | '\r' | '\n')),
+        characters,
     )
         .take()
         .parse_next(input)

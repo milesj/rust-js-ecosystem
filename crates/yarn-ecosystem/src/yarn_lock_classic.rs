@@ -16,6 +16,9 @@ use std::str::FromStr;
 pub type YarnClassicEntriesMap = FxIndexMap<YarnLockKey, YarnClassicEntry>;
 
 // The lockfile for Yarn 1, which only has a single version, and is a custom format.
+//
+// Bun also uses this format when printing a `bun.lockb`, or for `bun install --yarn`. Since Bun
+// can resolve the same descriptor to multiple versions, only the last entry is kept for those.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct YarnClassicLock {
     // The following fields are comments, so are only defined when parsing from a string
@@ -25,7 +28,7 @@ pub struct YarnClassicLock {
     pub yarn_version: Option<String>,
     pub node_version: Option<String>,
 
-    // Keyed by descriptors, like `name@^1.2.3`. Does not include workspaces
+    // Keyed by descriptors, like `name@^1.2.3`. Does not include workspaces, but Bun does
     pub entries: YarnClassicEntriesMap,
 }
 
@@ -114,6 +117,8 @@ pub struct YarnClassicEntry {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
 
+    // Not defined for local, URL, and Git dependencies that were written by Bun,
+    // as it writes the same value as `resolved` instead of a version
     #[cfg(feature = "protocols")]
     #[serde(
         default,
@@ -134,7 +139,8 @@ pub struct YarnClassicEntry {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub uid: Option<String>,
 
-    // Typically a tarball URL with the SHA-1 as the hash. Not defined for folders
+    // Typically a tarball URL with the SHA-1 as the hash. Not defined for folders,
+    // but Bun always defines it
     #[serde(skip_serializing_if = "Option::is_none")]
     pub resolved: Option<String>,
 
@@ -148,6 +154,10 @@ pub struct YarnClassicEntry {
 
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dependencies: Option<DependenciesMap<VersionProtocol>>,
+
+    // Bun only, for workspaces
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dev_dependencies: Option<DependenciesMap<VersionProtocol>>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
     pub optional_dependencies: Option<DependenciesMap<VersionProtocol>>,

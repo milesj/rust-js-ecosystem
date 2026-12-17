@@ -370,6 +370,47 @@ mod classic {
         );
     }
 
+    // The output of `bun install --yarn`, and the same as `bun ./bun.lockb`
+    #[test]
+    fn parses_bun() {
+        let lock = parse_classic(&read_fixture("classic-bun.lock"));
+
+        assert_eq!(lock.lockfile_version, Some(1));
+        assert_eq!(lock.entries.len(), 20);
+
+        // Workspaces
+        assert_eq!(
+            lock.entries[&key("@fixture/b@packages/b, @fixture/b@workspace:*")],
+            YarnClassicEntry {
+                resolved: Some("workspace:packages/b".into()),
+                dependencies: ranges([("argparse", "^2.0.1")]),
+                dev_dependencies: ranges([("which", "^1.3.1")]),
+                ..Default::default()
+            }
+        );
+
+        // Catalogs, which are not quoted
+        assert_eq!(
+            lock.entries[&key("argparse@catalog:legacy")].version,
+            version("1.0.10")
+        );
+        assert_eq!(
+            lock.entries[&key("picocolors@npm:picocolors@^1.1.1, picocolors@catalog:")].version,
+            version("1.1.1")
+        );
+
+        // Git
+        let is_number = &lock.entries[&key(&format!(
+            "is-number@github:jonschlinkert/is-number#{IS_NUMBER_COMMIT}"
+        ))];
+
+        assert_eq!(is_number.version, None);
+        assert_eq!(
+            is_number.resolved,
+            Some("github:jonschlinkert/is-number#98e8ff1".into())
+        );
+    }
+
     #[test]
     fn parses_header_versions() {
         let lock = parse_classic(
@@ -414,6 +455,7 @@ mod classic {
                 integrity: Some("sha512-abc==".into()),
                 registry: Some("yarn".into()),
                 dependencies: ranges([("@c/d", "^1.0.0")]),
+                dev_dependencies: None,
                 optional_dependencies: ranges([("e", "npm:f@*")]),
                 permissions: Some(BTreeMap::from_iter([
                     ("other".into(), false),
@@ -470,6 +512,33 @@ mod classic {
             parse_entry("a@1:\n  version: \"1.0.0\"\n").version,
             version("1.0.0")
         );
+    }
+
+    #[test]
+    fn supports_colons_in_keys() {
+        for (value, expected) in [
+            ("a@workspace:*:", "a@workspace:*"),
+            ("a@catalog::", "a@catalog:"),
+            ("a@catalog:, a@link:b, a@^1:", "a@catalog:, a@link:b, a@^1"),
+        ] {
+            let lock = parse_classic(&format!("{value}\n  version \"1.0.0\"\n"));
+
+            assert_eq!(lock.entries.keys().collect::<Vec<_>>(), [&key(expected)]);
+            assert_eq!(lock.entries[0].version, version("1.0.0"));
+        }
+    }
+
+    #[test]
+    fn supports_repeated_maps() {
+        let entry = parse_entry(
+            "a@1:\n  dependencies:\n    b \"^1.0.0\"\n  optionalDependencies:\n    c \"^1.0.0\"\n  dependencies:\n    d \"^1.0.0\"\n",
+        );
+
+        assert_eq!(
+            entry.dependencies,
+            ranges([("b", "^1.0.0"), ("d", "^1.0.0")])
+        );
+        assert_eq!(entry.optional_dependencies, ranges([("c", "^1.0.0")]));
     }
 
     #[test]
