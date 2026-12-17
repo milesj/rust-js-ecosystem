@@ -197,6 +197,53 @@ fn version_meta() {
     assert_eq!(exp.to_string(), "7.0.0-dev.20250828.1");
 }
 
+// A pre-release that looks like a year or a date is not a calendar version
+#[test]
+fn version_numeric_prerelease() {
+    for (value, major, prerelease) in [
+        ("1.2.13-51", 1, "51"),
+        ("1.0.0-24-01", 1, "24-01"),
+        ("0.0.0-2024-01-15", 0, "2024-01-15"),
+        ("19.0.0-rc-2024-01-15", 19, "rc-2024-01-15"),
+    ] {
+        let VersionProtocol::Version(version) = VersionProtocol::from_str(value).unwrap() else {
+            panic!("{value} is not a version");
+        };
+
+        assert_eq!(version.scope, None, "{value}");
+        assert_eq!(version.major, major, "{value}");
+        assert_eq!(version.prerelease.as_deref(), Some(prerelease), "{value}");
+        assert_eq!(version.to_string(), value);
+    }
+
+    for (value, major, prerelease) in [
+        ("^0.0.46-51", 0, "51"),
+        ("~1.2.13-51", 1, "51"),
+        ("^1.2.13-2024", 1, "2024"),
+        ("^1.0.0-24-01", 1, "24-01"),
+        ("^1.0.0-2024-01-15", 1, "2024-01-15"),
+    ] {
+        let VersionProtocol::Requirement(req) = VersionProtocol::from_str(value).unwrap() else {
+            panic!("{value} is not a requirement");
+        };
+
+        assert_eq!(req.scope, None, "{value}");
+        assert_eq!(req.major, Some(major), "{value}");
+        assert_eq!(req.prerelease.as_deref(), Some(prerelease), "{value}");
+        assert_eq!(req.to_string(), value);
+    }
+
+    for (value, version) in [
+        ("v1.0.0-24-01", "1.0.0-24-01"),
+        ("^v1.2.13-51", "^1.2.13-51"),
+    ] {
+        assert_eq!(
+            VersionProtocol::from_str(value).unwrap().to_string(),
+            version
+        );
+    }
+}
+
 #[test]
 fn version_prefix() {
     for (value, version) in [
