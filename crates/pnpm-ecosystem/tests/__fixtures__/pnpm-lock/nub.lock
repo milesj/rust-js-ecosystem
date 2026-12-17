@@ -1,0 +1,236 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+catalogs:
+  default:
+    react:
+      specifier: ^17.0.2
+      version: 17.0.2
+  react18:
+    react:
+      specifier: 18.2.0
+      version: 18.2.0
+
+overrides:
+  is-buffer: 1.1.6
+  is-odd>is-number@^3: 3.0.0
+
+packageExtensionsChecksum: sha256-ByNMdruD3ik9S1l0d6Z+N4U0nnI3HmXXVdfnfoeKqH8=
+
+patchedDependencies:
+  is-even@1.0.0:
+    hash: ca6ba8f2da863ffdf6bac284dfe936c068ca261001aac5921eac73a351b0f506
+    path: patches/is-even.patch
+
+importers:
+
+  .:
+    dependencies:
+      '@my-namespace/simple-shared-data':
+        specifier: github:RexSkz/test-git-subfolder-fetch#2b42a57a945f19f8ffab8ecbd2021fdc2c58ee22&path:/packages/simple-shared-data
+        version: https://github.com/RexSkz/test-git-subfolder-fetch.git#2b42a57a945f19f8ffab8ecbd2021fdc2c58ee22&path:/packages/simple-shared-data
+      is-number:
+        specifier: github:jonschlinkert/is-number#98e8ff1da1a89f93d1397a24d7413ed15421c139
+        version: https://codeload.github.com/jonschlinkert/is-number/tar.gz/98e8ff1da1a89f93d1397a24d7413ed15421c139
+      left-pad-alias:
+        specifier: npm:left-pad@1.3.0
+        version: 1.3.0
+      local-dir:
+        specifier: file:./vendor/local-dir
+        version: file:./vendor/local-dir
+      ms:
+        specifier: https://registry.npmjs.org/ms/-/ms-2.1.3.tgz
+        version: https://registry.npmjs.org/ms/-/ms-2.1.3.tgz
+      react:
+        specifier: 'catalog:'
+        version: 17.0.2
+      react-dom:
+        specifier: 17.0.2
+        version: 17.0.2(react@17.0.2)
+    optionalDependencies:
+      fsevents:
+        specifier: 2.3.3
+        version: 2.3.3
+
+  packages/a:
+    dependencies:
+      '@fixture/b':
+        specifier: workspace:^1.0.0
+        version: link:../b
+      use-sync-external-store:
+        specifier: 1.2.0
+        version: 1.2.0(react@17.0.2)
+    devDependencies:
+      react:
+        specifier: 17.0.2
+        version: 17.0.2
+
+  packages/b:
+    dependencies:
+      is-even:
+        specifier: 1.0.0
+        version: 1.0.0(patch_hash=ca6ba8f2da863ffdf6bac284dfe936c068ca261001aac5921eac73a351b0f506)
+      react:
+        specifier: catalog:react18
+        version: 18.2.0
+      use-sync-external-store:
+        specifier: 1.2.0
+        version: 1.2.0(react@18.2.0)
+
+packages:
+
+  '@my-namespace/simple-shared-data@https://github.com/RexSkz/test-git-subfolder-fetch.git#2b42a57a945f19f8ffab8ecbd2021fdc2c58ee22&path:/packages/simple-shared-data':
+    resolution: {commit: 2b42a57a945f19f8ffab8ecbd2021fdc2c58ee22, gitHosted: true, integrity: sha512-nLea9L6GNZO2gNiodtHv2AHKGn1mZAdHZiMEqmDR/qwHsqxg+uKYnDBH9rE7grDeCHoL2ViNfGvAUyk95lufaA==, path: /packages/simple-shared-data, repo: https://github.com/RexSkz/test-git-subfolder-fetch.git, type: git}
+
+  fsevents@2.3.3:
+    resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
+    engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
+    os: [darwin]
+
+  is-buffer@1.1.6:
+    resolution: {integrity: sha512-NcdALwpXkTm5Zvvbk7owOUSvVvBKDgKP5/ewfXEznmQFfs4ZRmanOeKBTjRVjka3QFoN6XJ+9F3USqfHqTaU5w==}
+
+  is-even@1.0.0:
+    resolution: {integrity: sha512-LEhnkAdJqic4Dbqn58A0y52IXoHWlsueqQkKfMfdEnIYG8A1sm/GHidKkS6yvXlMoRrkM34csHnXQtOqcb+Jzg==}
+    engines: {node: '>=0.10.0'}
+
+  is-number@3.0.0:
+    resolution: {integrity: sha512-4cboCqIpliH+mAvFNegjZQ4kgKc3ZUhQVr3HvWbSh5q3WH2v82ct+T2Y1hdU5Gdtorx/cLifQjqCbL7bpznLTg==}
+    engines: {node: '>=0.10.0'}
+
+  is-number@https://codeload.github.com/jonschlinkert/is-number/tar.gz/98e8ff1da1a89f93d1397a24d7413ed15421c139:
+    resolution: {gitHosted: true, integrity: sha512-i6H8exN6+GNlQil/h332wpAVudv+/oZHE+RB5X5II0plCyeoaTz0ajgHZMF/FEU1kTCLcSVo6a7Be/oOPr5ivg==, tarball: https://codeload.github.com/jonschlinkert/is-number/tar.gz/98e8ff1da1a89f93d1397a24d7413ed15421c139}
+    version: 7.0.0
+
+  is-odd@0.1.2:
+    resolution: {integrity: sha512-Ri7C2K7o5IrUU9UEI8losXJCCD/UtsaIrkR5sxIcFg4xQ9cRJXlWA5DQvTE0yDc0krvSNLsRGXN11UPS6KyfBw==}
+    engines: {node: '>=0.10.0'}
+
+  js-tokens@4.0.0:
+    resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
+
+  kind-of@3.2.2:
+    resolution: {integrity: sha512-NOW9QQXMoZGg/oqnVNoNTTIFEIid1627WCffUBJEdMxYApq7mNE7CpzucIPc+ZQg25Phej7IJSmX3hO+oblOtQ==}
+    engines: {node: '>=0.10.0'}
+
+  left-pad-alias@1.3.0:
+    resolution: {integrity: sha512-XI5MPzVNApjAyhQzphX8BkmKsKUxD4LdyK24iZeQGinBN9yTQT3bFlCBy/aVx2HrNcqQGsdot8ghrjyrvMCoEA==}
+    deprecated: use String.prototype.padStart()
+    aliasOf: left-pad
+
+  local-dir@file:./vendor/local-dir:
+    resolution: {directory: ./vendor/local-dir, type: directory}
+
+  loose-envify@1.4.0:
+    resolution: {integrity: sha512-lyuxPGr/Wfhrlem2CL/UcnUc1zcqKAImBDzukY7Y5F/yQiNdko6+fRLevlw1HgMySw7f611UIY408EtxRSoK3Q==}
+    hasBin: true
+
+  ms@2.1.3:
+    resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
+
+  ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz:
+    resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==, tarball: https://registry.npmjs.org/ms/-/ms-2.1.3.tgz}
+    version: 2.1.3
+
+  object-assign@4.1.1:
+    resolution: {integrity: sha512-rJgTQnkUnH1sFw8yT6VSU3zD3sWmu6sZhIseY8VX+GRu3P6F7Fu+JNDoXfklElbLJSnc3FUQHVe4cU5hj+BcUg==}
+    engines: {node: '>=0.10.0'}
+
+  react-dom@17.0.2:
+    resolution: {integrity: sha512-s4h96KtLDUQlsENhMn1ar8t2bEa+q/YAtj8pPPdIjPDGBDIVNsrD9aXNWqspUe6AzKCIG0C1HZZLqLV7qpOBGA==}
+    peerDependencies:
+      react: 17.0.2
+
+  react@17.0.2:
+    resolution: {integrity: sha512-gnhPt75i/dq/z3/6q/0asP78D0u592D5L1pd7M8P+dck6Fu/jJeL6iVVK23fptSUZj8Vjf++7wXA8UNclGQcbA==}
+    engines: {node: '>=0.10.0'}
+
+  react@18.2.0:
+    resolution: {integrity: sha512-/3IjMdb2L9QbBdWiW5e3P2/npwMBaU9mHCSCUzNln0ZCYbcfTsGbTJrU/kGemdH2IWmB2ioZ+zkxtmq6g09fGQ==}
+    engines: {node: '>=0.10.0'}
+
+  scheduler@0.20.2:
+    resolution: {integrity: sha512-2eWfGgAqqWFGqtdMmcL5zCMK1U8KlXv8SQFGglL3CEtd0aDVDWgeF/YoCmvln55m5zSk3J/20hTaSBeSObsQDQ==}
+
+  use-sync-external-store@1.2.0:
+    resolution: {integrity: sha512-eEgnFxGQ1Ife9bzYs6VLi8/4X6CObHMw9Qr9tPY43iKwsPw8xE8+EFsf/2cFZ5S3esXgpWgtSCtLNS41F+sKPA==}
+    peerDependencies:
+      react: ^16.8.0 || ^17.0.0 || ^18.0.0
+
+snapshots:
+
+  '@my-namespace/simple-shared-data@https://github.com/RexSkz/test-git-subfolder-fetch.git#2b42a57a945f19f8ffab8ecbd2021fdc2c58ee22&path:/packages/simple-shared-data': {}
+
+  fsevents@2.3.3:
+    optional: true
+
+  is-buffer@1.1.6: {}
+
+  is-even@1.0.0(patch_hash=ca6ba8f2da863ffdf6bac284dfe936c068ca261001aac5921eac73a351b0f506):
+    dependencies:
+      is-odd: 0.1.2
+      ms: 2.1.3
+
+  is-number@3.0.0:
+    dependencies:
+      kind-of: 3.2.2
+
+  is-number@https://codeload.github.com/jonschlinkert/is-number/tar.gz/98e8ff1da1a89f93d1397a24d7413ed15421c139: {}
+
+  is-odd@0.1.2:
+    dependencies:
+      is-number: 3.0.0
+
+  js-tokens@4.0.0: {}
+
+  kind-of@3.2.2:
+    dependencies:
+      is-buffer: 1.1.6
+
+  left-pad-alias@1.3.0: {}
+
+  local-dir@file:./vendor/local-dir:
+    dependencies:
+      ms: 2.1.3
+
+  loose-envify@1.4.0:
+    dependencies:
+      js-tokens: 4.0.0
+
+  ms@2.1.3: {}
+
+  ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz: {}
+
+  object-assign@4.1.1: {}
+
+  react-dom@17.0.2(react@17.0.2):
+    dependencies:
+      loose-envify: 1.4.0
+      object-assign: 4.1.1
+      react: 17.0.2
+      scheduler: 0.20.2
+
+  react@17.0.2:
+    dependencies:
+      loose-envify: 1.4.0
+      object-assign: 4.1.1
+
+  react@18.2.0:
+    dependencies:
+      loose-envify: 1.4.0
+
+  scheduler@0.20.2:
+    dependencies:
+      loose-envify: 1.4.0
+      object-assign: 4.1.1
+
+  use-sync-external-store@1.2.0(react@17.0.2):
+    dependencies:
+      react: 17.0.2
+
+  use-sync-external-store@1.2.0(react@18.2.0):
+    dependencies:
+      react: 18.2.0

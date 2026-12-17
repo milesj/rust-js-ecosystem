@@ -36,6 +36,9 @@ pub type PnpmLockSnapshotsMap = FxIndexMap<String, PnpmLockSnapshot>;
 //               `snapshots` are in `packages`, and values that can be inferred are omitted.
 //               Written as JSON with trailing commas, which is also valid YAML
 //
+// Also supports `nub.lock`, which is the same as v9.0, besides a few differences
+// (an alias is keyed by its own name, and the package it's for is in `aliasOf`).
+//
 // Not for the `shrinkwrap.yaml` format, which is from before pnpm 3.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
@@ -299,7 +302,7 @@ pub struct PnpmLockSettings {
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
 #[serde(from = "StringOrMap<PatchedDependency>", untagged)]
 pub enum PatchedDependencyField {
-    // pnpm 7 - 10
+    // pnpm 7 - 10, and nub
     Config(PatchedDependency),
     Hash(String),
 }
@@ -719,10 +722,15 @@ pub struct DirectoryResolution {
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename = "git"))]
+#[serde(rename_all = "camelCase")]
 pub struct GitResolution {
     pub repo: String,
 
     pub commit: String,
+
+    // Nub only, as pnpm only defines this for tarballs
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub git_hosted: Option<bool>,
 
     // The folder in the repository
     #[serde(skip_serializing_if = "Option::is_none")]
