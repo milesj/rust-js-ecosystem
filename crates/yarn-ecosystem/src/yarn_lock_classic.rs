@@ -1,8 +1,7 @@
-use crate::FxIndexMap;
 use crate::descriptor::{YarnDescriptor, YarnLockKey};
-use crate::helpers::{lenient, strip_bom};
 use crate::yarn_lock_classic_parser::{YarnClassicLockError, parse_classic};
-use nodejs_package_json::{DependenciesMap, VersionProtocol};
+use js_ecosystem::{FxIndexMap, lenient, strip_bom};
+use nodejs_package_json::{DependenciesMap, PackageVersion, VersionProtocol};
 use rustc_hash::FxHashMap;
 use serde::{Deserialize, Deserializer};
 use std::collections::BTreeMap;
@@ -119,21 +118,12 @@ pub struct YarnClassicEntry {
 
     // Not defined for local, URL, and Git dependencies that were written by Bun,
     // as it writes the same value as `resolved` instead of a version
-    #[cfg(feature = "protocols")]
     #[serde(
         default,
         deserialize_with = "lenient",
         skip_serializing_if = "Option::is_none"
     )]
-    pub version: Option<nodejs_package_json::Version>,
-
-    #[cfg(not(feature = "protocols"))]
-    #[serde(
-        default,
-        deserialize_with = "lenient",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub version: Option<String>,
+    pub version: Option<PackageVersion>,
 
     // Only defined when it differs from the version, like a Git commit
     #[serde(skip_serializing_if = "Option::is_none")]

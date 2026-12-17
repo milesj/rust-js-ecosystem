@@ -251,6 +251,16 @@ mod bun_lock {
     }
 
     #[test]
+    fn supports_byte_order_marks() {
+        let content = r#"{ "lockfileVersion": 1, "workspaces": { "": { "name": "app", }, }, }"#;
+
+        assert_eq!(
+            BunLock::from_str(&format!("\u{feff}{content}")).unwrap(),
+            BunLock::from_str(content).unwrap()
+        );
+    }
+
+    #[test]
     fn errors_have_the_original_position() {
         let error = BunLock::from_str(
             "{\n  // Comment\n  \"lockfileVersion\": 1,\n  \"workspaces\": [],\n}",

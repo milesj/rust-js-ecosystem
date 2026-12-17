@@ -1,8 +1,8 @@
-use crate::FxIndexMap;
-use crate::helpers::{StringOrMap, lenient, strip_bom};
+use crate::helpers::StringOrMap;
+use js_ecosystem::{FxIndexMap, lenient, strip_bom};
 use nodejs_package_json::{
-    DependenciesMap, DependencyMetaField, EnginesMap, OneOrMany, PeerDependencyMetaField,
-    VersionProtocol,
+    BinField, BundleDependenciesField, DependenciesMap, DependencyMetaField, EnginesMap, OneOrMany,
+    PackageVersion, PeerDependencyMetaField, VersionProtocol,
 };
 use rustc_hash::FxHashMap;
 use serde::de::{self, DeserializeOwned, IntoDeserializer, Visitor};
@@ -19,7 +19,6 @@ use std::str::FromStr;
 // https://pnpm.io/lockfile-format
 // https://github.com/pnpm/pnpm/tree/main/pnpm/crates/lockfile
 
-pub type BinMap = FxIndexMap<String, PathBuf>;
 pub type PnpmLockCatalogsMap = BTreeMap<String, DependenciesMap<PnpmLockSpecifierField>>;
 pub type PnpmLockImportersMap = FxIndexMap<String, PnpmLockImporter>;
 pub type PnpmLockOverridesMap = FxIndexMap<String, VersionProtocol>;
@@ -478,22 +477,12 @@ pub struct PnpmLockPackage {
     pub name: Option<String>,
 
     // Only defined when not in the key
-    #[cfg(feature = "protocols")]
     #[serde(
         default,
         deserialize_with = "lenient",
         skip_serializing_if = "Option::is_none"
     )]
-    pub version: Option<nodejs_package_json::Version>,
-
-    // Only defined when not in the key
-    #[cfg(not(feature = "protocols"))]
-    #[serde(
-        default,
-        deserialize_with = "lenient",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub version: Option<String>,
+    pub version: Option<PackageVersion>,
 
     #[serde(
         default,
@@ -542,7 +531,7 @@ pub struct PnpmLockPackage {
         deserialize_with = "lenient",
         skip_serializing_if = "Option::is_none"
     )]
-    pub bundled_dependencies: Option<BundledDependenciesField>,
+    pub bundled_dependencies: Option<BundleDependenciesField>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
     pub peer_dependencies: Option<DependenciesMap<PnpmLockSpecifierField>>,
@@ -622,14 +611,6 @@ pub struct PnpmLockSnapshot {
     pub other_fields: FxHashMap<String, serde_json::Value>,
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq)]
-#[cfg_attr(feature = "serialize", derive(serde::Serialize))]
-#[serde(untagged)]
-pub enum BundledDependenciesField {
-    All(bool),
-    List(Vec<String>),
-}
-
 // Where a package is from, which is determined by the `type` field.
 #[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
@@ -691,14 +672,6 @@ pub struct BinaryResolution {
     // The folder in the archive to extract
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prefix: Option<PathBuf>,
-}
-
-#[derive(Clone, Debug, Deserialize, PartialEq)]
-#[cfg_attr(feature = "serialize", derive(serde::Serialize))]
-#[serde(untagged)]
-pub enum BinField {
-    Path(PathBuf),
-    Map(BinMap),
 }
 
 #[derive(Clone, Debug, PartialEq)]

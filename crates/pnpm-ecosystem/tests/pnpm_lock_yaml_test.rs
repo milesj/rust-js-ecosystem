@@ -817,11 +817,11 @@ mod packages {
     fn supports_bundled_dependencies() {
         assert_eq!(
             parse_package(json!({ "bundledDependencies": true })).bundled_dependencies,
-            Some(BundledDependenciesField::All(true))
+            Some(BundleDependenciesField::All(true))
         );
         assert_eq!(
             parse_package(json!({ "bundledDependencies": ["a"] })).bundled_dependencies,
-            Some(BundledDependenciesField::List(vec!["a".into()]))
+            Some(BundleDependenciesField::List(vec!["a".into()]))
         );
     }
 

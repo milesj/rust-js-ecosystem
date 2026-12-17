@@ -143,6 +143,18 @@ fn parses_yarn() {
 }
 
 #[test]
+fn keeps_null_exports() {
+    let pkg: PackageJson = serde_json::from_str(r#"{ "exports": null }"#).unwrap();
+
+    assert_eq!(pkg.exports, Some(ImportExportField::None));
+    assert_eq!(serde_json::to_string(&pkg).unwrap(), r#"{"exports":null}"#);
+
+    let pkg: PackageJson = serde_json::from_str(r#"{ "exports": 1 }"#).unwrap();
+
+    assert_eq!(pkg.exports, None);
+}
+
+#[test]
 fn skips_fields_that_cant_be_parsed() {
     let pkg: PackageJson = serde_json::from_str(
         r#"{

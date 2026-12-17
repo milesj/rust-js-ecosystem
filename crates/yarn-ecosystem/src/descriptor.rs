@@ -4,13 +4,9 @@ use std::convert::Infallible;
 use std::fmt;
 use std::str::FromStr;
 
-// Splits a `name@value`, in which the name may start with an `@`.
 fn split_name(value: &str) -> Option<(&str, &str)> {
-    let index = value.char_indices().skip(1).find(|(_, ch)| *ch == '@')?.0;
-    let name = &value[..index];
-
     // Otherwise it's the user in a URL, like `git+ssh://git@github.com`
-    (!name.contains(':')).then(|| (name, &value[index + 1..]))
+    js_ecosystem::split_name(value).filter(|(name, _)| !name.contains(':'))
 }
 
 macro_rules! impl_string_serde {

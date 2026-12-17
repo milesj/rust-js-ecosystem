@@ -1,4 +1,4 @@
-use crate::FxIndexMap;
+use js_ecosystem::FxIndexMap;
 use serde::de::value::{Error as ValueError, MapDeserializer};
 use serde::de::{Deserializer, IntoDeserializer, Visitor};
 use serde::forward_to_deserialize_any;

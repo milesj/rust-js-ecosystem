@@ -1,9 +1,9 @@
-use crate::FxIndexMap;
 use crate::descriptor::{YarnLocator, YarnLockKey};
-use crate::helpers::{lenient, ranges, strip_bom};
-use crate::yarn_lock::{BinMap, YarnLockMetadata};
+use crate::yarn_lock::YarnLockMetadata;
+use js_ecosystem::{FxIndexMap, lenient, strings, strip_bom};
 use nodejs_package_json::{
-    DependenciesMap, DependencyMetaField, PeerDependencyMetaField, VersionProtocol,
+    BinMap, DependenciesMap, DependencyMetaField, PackageVersion, PeerDependencyMetaField,
+    VersionProtocol,
 };
 use rustc_hash::FxHashMap;
 use serde::de::{self, MapAccess, Visitor};
@@ -140,36 +140,26 @@ impl<'de> Visitor<'de> for YarnBerryLockVisitor {
 #[serde(rename_all = "camelCase")]
 pub struct YarnBerryEntry {
     // Always `0.0.0-use.local` for workspaces and links
-    #[cfg(feature = "protocols")]
     #[serde(
         default,
         deserialize_with = "lenient",
         skip_serializing_if = "Option::is_none"
     )]
-    pub version: Option<nodejs_package_json::Version>,
-
-    // Always `0.0.0-use.local` for workspaces and links
-    #[cfg(not(feature = "protocols"))]
-    #[serde(
-        default,
-        deserialize_with = "lenient",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub version: Option<String>,
+    pub version: Option<PackageVersion>,
 
     pub resolution: YarnLocator,
 
     // Includes optional dependencies, and development dependencies for workspaces
     #[serde(
         default,
-        deserialize_with = "ranges",
+        deserialize_with = "strings",
         skip_serializing_if = "Option::is_none"
     )]
     pub dependencies: Option<DependenciesMap<VersionProtocol>>,
 
     #[serde(
         default,
-        deserialize_with = "ranges",
+        deserialize_with = "strings",
         skip_serializing_if = "Option::is_none"
     )]
     pub peer_dependencies: Option<DependenciesMap<VersionProtocol>>,
