@@ -740,6 +740,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
+name = "pnpm_ecosystem"
+version = "0.1.0"
+dependencies = [
+ "indexmap",
+ "nodejs_package_json",
+ "pnpm_ecosystem",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "serde_norway",
+ "starbase_sandbox",
+]
+
+[[package]]
 name = "pori"
 version = "0.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

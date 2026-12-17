@@ -1,0 +1,61 @@
+packages:
+  # All packages
+  - 'packages/*'
+  - '!**/fixtures/**'
+
+packageConfigs:
+  project-1:
+    saveExact: true
+  project-2:
+    hoist: false
+    modulesDir: node_modules
+    savePrefix: '~'
+    overrides:
+      typescript: 5.10
+
+packageExtensions:
+  react-redux:
+    peerDependencies:
+      react-dom: '*'
+  express@1:
+    dependencies:
+      typescript: 5.10
+    peerDependenciesMeta:
+      request:
+        optional: true
+
+# Versions without quotes are numbers in YAML
+overrides:
+  typescript: 5.10
+  qar@1>zoo: 2
+  foo: 'npm:@myorg/foo@^1.0.0'
+  bar: $bar
+  baz: '-'
+  local: link:../local
+  react: 'catalog:'
+
+registries:
+  default: https://registry.npmjs.org/
+  '@acme': https://npm.acme.example.com/
+  https://npm.work.example.com/:
+    serverType: artifactory
+    scopes: ['@work', '@tools']
+    prefix: work
+    supportsTimeField: true
+    networkConcurrency: 8
+
+catalog:
+  react: ^18.3.1
+  typescript: 5.10
+  vue: 3
+
+catalogs:
+  react17:
+    react: ^17.0.2
+  next:
+    react: 19
+    typescript: 6.10
+
+nodeLinker: hoisted
+onlyBuiltDependencies:
+  - esbuild
