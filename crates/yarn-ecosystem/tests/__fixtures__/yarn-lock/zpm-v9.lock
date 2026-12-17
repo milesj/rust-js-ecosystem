@@ -1,0 +1,313 @@
+{
+  "__metadata": {
+    "version": 9
+  },
+  "workspaces": {
+    "@yarnpkg/documentation": "105cf01165fcffc02e5a354f6734895d01fbb152899e635b1d1b152a04e48c904810d457a85b09d642ca9061bf01e02dc203eabdf0c3a29ddf20036b31e43cde",
+    "@yarnpkg/monorepo": "69da8dfb279601957675174872ca291310b88ff5e33fcc0060b11a3503fdef48f629515bcf7d74fbe12b83b2a84b7f0249cf8154978d15bc6a3fa3c634624f94",
+    "@yarnpkg/zpm-constraints": "5c6a5440669d0a0244f06ebc980b86b246235da3b4da7fc5c2bbdc0bf61ef23e95d8bb9f2fdb7402d20cf0ac8461b086799a0e0e606054b85e9ac472be1dd9d2",
+    "@yarnpkg/zpm-daemon-ui": "64b5d42d2f7f1113e164b3c3137385b0d72824abc41ca9e4d852261f61018f037cbe0b0d5c97d7b3529075ff8b6ceead5803590a5ff9ee3564a785732262564a",
+    "acceptance-tests": "9e727eab8feee6a4383eb4abec8384decbaf30d2ee37dca7d2c8fc1e6afff399509282042cc605746ffaca0ed8f7e5b964b88327ecd50c5077d7a44b7ea4a5ae",
+    "pkg-tests-core": "e68bd05709df7e934e9746828824feeea05a4de108f2b55ee6a387664e1b30d412f19108824e87263a3227358fe1fa7277207b8b041372caf95bae441452d0bf",
+    "pkg-tests-fixtures": "92f85e94a04dac9a6700073012b6c7d15c0ce80b32ef51f4463566cae3b95f69f6416e3bc1c62bd4bc400d07a559c93bcfe1c6fc5e0e0320f1c338b127f2388d",
+    "pkg-tests-specs": "99b05aaf26d1c6bf9f0da94ebe57194feb5b24c5e35a9ac127558c9c005dba0d2acf8db3a96c54c8525c608b1daa0a844414ec9a9aa7b868c50c5d39ab5eeb67",
+    "zpm": "95257b9606ea262055a12ded1215d68ea1e15447d9f99ffef0c2e86e13cb71ec9fe728ce19f98c6e421b28f71f0d210e9d260fe41cfcd8f3c1c8e16ef2ddd8f9"
+  },
+  "entries": {
+    "@babel/parser@npm:^7.1.0, @babel/parser@npm:^7.20.7, @babel/parser@npm:^7.25.4, @babel/parser@npm:^7.27.2, @babel/parser@npm:^7.28.3, @babel/parser@npm:^7.28.4": {
+      "checksum": "cff65b76159dd300b86240c8634f2d4f4e45ece44cbcbf41ee75144644fb9a68a149f45ba124892a9fe92c9883286f64c7e0b56e32e427bf37ed77023bf1ddd6",
+      "resolution": {
+        "resolution": "@babel/parser@npm:7.28.4",
+        "version": "7.28.4",
+        "dependencies": {
+          "@babel/types": "^7.28.4"
+        }
+      }
+    },
+    "@babel/parser@npm:^7.14.0, @babel/parser@npm:^7.14.7, @babel/parser@npm:^7.16.8, @babel/parser@npm:^7.20.13, @babel/parser@npm:^7.23.9, @babel/parser@npm:^7.28.5": {
+      "checksum": "0b95ea354b3335f76c039359457d540688ea24656de96d4af82469c260ea1de284d26b6790086606981790c031737991bb8ae556a3b2d3bb154ca00531f3b702",
+      "resolution": {
+        "resolution": "@babel/parser@npm:7.28.5",
+        "version": "7.28.5",
+        "dependencies": {
+          "@babel/types": "^7.28.5"
+        }
+      }
+    },
+    "@babel/parser@npm:^7.28.6, @babel/parser@npm:^7.29.0": {
+      "checksum": "1a02e48946a11710581c4207adde73a6df303478881289a7822cae2a64af9421d10c6bf0ab8fcba5d01e0af4d9bb7c05b8ba6d5680f1bbf86a4ec6456310c28f",
+      "resolution": {
+        "resolution": "@babel/parser@npm:7.29.2",
+        "version": "7.29.2",
+        "dependencies": {
+          "@babel/types": "^7.29.0"
+        }
+      }
+    },
+    "@builtin/node@builtin:^24.12.0": {
+      "checksum": null,
+      "resolution": {
+        "resolution": "@builtin/node@builtin:24.12.0",
+        "version": "24.12.0",
+        "variants": [
+          "@builtin/node-linux-x64@builtin:24.12.0",
+          "@builtin/node-linux-arm64@builtin:24.12.0",
+          "@builtin/node-darwin-x64@builtin:24.12.0",
+          "@builtin/node-darwin-arm64@builtin:24.12.0"
+        ]
+      }
+    },
+    "@builtin/node-darwin-arm64@builtin:24.12.0": {
+      "checksum": null,
+      "resolution": {
+        "resolution": "@builtin/node-darwin-arm64@builtin:24.12.0",
+        "version": "24.12.0",
+        "requirements": {
+          "cpu": [
+            "arm64"
+          ],
+          "os": [
+            "darwin"
+          ]
+        }
+      }
+    },
+    "@builtin/node-darwin-x64@builtin:24.12.0": {
+      "checksum": null,
+      "resolution": {
+        "resolution": "@builtin/node-darwin-x64@builtin:24.12.0",
+        "version": "24.12.0",
+        "requirements": {
+          "cpu": [
+            "x64"
+          ],
+          "os": [
+            "darwin"
+          ]
+        }
+      }
+    },
+    "@builtin/node-linux-arm64@builtin:24.12.0": {
+      "checksum": null,
+      "resolution": {
+        "resolution": "@builtin/node-linux-arm64@builtin:24.12.0",
+        "version": "24.12.0",
+        "requirements": {
+          "cpu": [
+            "arm64"
+          ],
+          "os": [
+            "linux"
+          ]
+        }
+      }
+    },
+    "@builtin/node-linux-x64@builtin:24.12.0": {
+      "checksum": null,
+      "resolution": {
+        "resolution": "@builtin/node-linux-x64@builtin:24.12.0",
+        "version": "24.12.0",
+        "requirements": {
+          "cpu": [
+            "x64"
+          ],
+          "os": [
+            "linux"
+          ]
+        }
+      }
+    },
+    "fsevents@npm:^2.3.2, fsevents@npm:~2.3.2, fsevents@npm:~2.3.3": {
+      "checksum": null,
+      "resolution": {
+        "resolution": "fsevents@npm:2.3.3",
+        "version": "2.3.3",
+        "requirements": {
+          "os": [
+            "darwin"
+          ]
+        },
+        "dependencies": {
+          "node-gyp": "*"
+        }
+      }
+    },
+    "jest-config@npm:^29.7.0": {
+      "checksum": "b8c84b385c315f394665e6dcb27c6f5ec87df83618827d33eb4ffedf363e676bb3b726af1cbf0095bb1ee072ff9d69cff325a9c6fc5ef4e2d250c426c64c4e77",
+      "resolution": {
+        "resolution": "jest-config@npm:29.7.0",
+        "version": "29.7.0",
+        "dependencies": {
+          "@babel/core": "^7.11.6",
+          "@jest/test-sequencer": "^29.7.0",
+          "@jest/types": "^29.6.3",
+          "babel-jest": "^29.7.0",
+          "chalk": "^4.0.0",
+          "ci-info": "^3.2.0",
+          "deepmerge": "^4.2.2",
+          "glob": "^7.1.3",
+          "graceful-fs": "^4.2.9",
+          "jest-circus": "^29.7.0",
+          "jest-environment-node": "^29.7.0",
+          "jest-get-type": "^29.6.3",
+          "jest-regex-util": "^29.6.3",
+          "jest-resolve": "^29.7.0",
+          "jest-runner": "^29.7.0",
+          "jest-util": "^29.7.0",
+          "jest-validate": "^29.7.0",
+          "micromatch": "^4.0.4",
+          "parse-json": "^5.2.0",
+          "pretty-format": "^29.7.0",
+          "slash": "^3.0.0",
+          "strip-json-comments": "^3.1.1"
+        },
+        "peerDependencies": {
+          "@types/node": "*",
+          "ts-node": ">=9.0.0"
+        },
+        "optionalPeerDependencies": [
+          "@types/node",
+          "ts-node"
+        ]
+      }
+    },
+    "lightningcss-linux-x64-gnu@npm:1.30.1": {
+      "checksum": null,
+      "resolution": {
+        "resolution": "lightningcss-linux-x64-gnu@npm:1.30.1",
+        "version": "1.30.1",
+        "requirements": {
+          "cpu": [
+            "x64"
+          ],
+          "os": [
+            "linux"
+          ],
+          "libc": [
+            "glibc"
+          ]
+        }
+      }
+    },
+    "lightningcss-linux-x64-musl@npm:1.30.1": {
+      "checksum": null,
+      "resolution": {
+        "resolution": "lightningcss-linux-x64-musl@npm:1.30.1",
+        "version": "1.30.1",
+        "requirements": {
+          "cpu": [
+            "x64"
+          ],
+          "os": [
+            "linux"
+          ],
+          "libc": [
+            "musl"
+          ]
+        }
+      }
+    },
+    "react-redux@npm:8.x.x || 9.x.x, react-redux@npm:^9.2.0": {
+      "checksum": "c684e794ba102c66c4a45389383b881e185a3822581072205840080f8a6dc45a34bc9f37492861bdfdd0fe4765ad0c843517d3df10fcb36312fc4004f3c9faf7",
+      "resolution": {
+        "resolution": "react-redux@npm:9.2.0",
+        "version": "9.2.0",
+        "dependencies": {
+          "@types/use-sync-external-store": "^0.0.6",
+          "use-sync-external-store": "^1.4.0"
+        },
+        "peerDependencies": {
+          "@types/react": "^18.2.25 || ^19",
+          "react": "^18.0 || ^19",
+          "redux": "^5.0.0"
+        },
+        "optionalPeerDependencies": [
+          "@types/react",
+          "redux"
+        ]
+      }
+    },
+    "typescript@npm:^5.9.3": {
+      "checksum": "d13258e325e2eccd32999b8c7ee6b90fa4af7212101f6089e000743143650a35809bc7120b10ee33b67279332a55584bb1a58fdff67c1f79946a7c7ece3c110b",
+      "resolution": {
+        "resolution": "typescript@npm:5.9.3",
+        "version": "5.9.3"
+      }
+    },
+    "vite@npm:^7.1.7": {
+      "checksum": "628cf8b397631f195b0cceda0ba69bbfc1e91a64e5c57cce218c5d95502a9f3a9c506efe2957bbde47daa9d01b6e62c63f001a5281957e629d9a95ef1853c22b",
+      "resolution": {
+        "resolution": "vite@npm:7.1.9",
+        "version": "7.1.9",
+        "dependencies": {
+          "esbuild": "^0.25.0",
+          "fdir": "^6.5.0",
+          "fsevents": "~2.3.3",
+          "picomatch": "^4.0.3",
+          "postcss": "^8.5.6",
+          "rollup": "^4.43.0",
+          "tinyglobby": "^0.2.15"
+        },
+        "peerDependencies": {
+          "@types/node": "^20.19.0 || >=22.12.0",
+          "jiti": ">=1.21.0",
+          "less": "^4.0.0",
+          "lightningcss": "^1.21.0",
+          "sass": "^1.70.0",
+          "sass-embedded": "^1.70.0",
+          "stylus": ">=0.54.8",
+          "sugarss": "^5.0.0",
+          "terser": "^5.16.0",
+          "tsx": "^4.8.1",
+          "yaml": "^2.4.2"
+        },
+        "optionalDependencies": [
+          "fsevents"
+        ],
+        "optionalPeerDependencies": [
+          "@types/node",
+          "jiti",
+          "less",
+          "lightningcss",
+          "sass",
+          "sass-embedded",
+          "stylus",
+          "sugarss",
+          "terser",
+          "tsx",
+          "yaml"
+        ]
+      }
+    },
+    "ws@npm:^7, ws@npm:^7.5.5": {
+      "checksum": "b67b5eb3b9fa2706bd52b7fdd3e446ee431f54bd0025a4736138666571a1831bc189a2d35cd65c2986367d85a77109ba316432eb55014a7797aa43f09e2d5b2e",
+      "resolution": {
+        "resolution": "ws@npm:7.5.10",
+        "version": "7.5.10",
+        "peerDependencies": {
+          "bufferutil": "^4.0.1",
+          "utf-8-validate": "^5.0.2"
+        },
+        "optionalPeerDependencies": [
+          "bufferutil",
+          "utf-8-validate"
+        ]
+      }
+    },
+    "ws@npm:~8.18.3": {
+      "checksum": "529c182c40da5808c4c97bed8da62f3e85529e60f5e1f00e48211e02a65b185d723fff01884e6b36c83f0cf9b187f5d5e0db590646296fcf9570bc4f61b8efb7",
+      "resolution": {
+        "resolution": "ws@npm:8.18.3",
+        "version": "8.18.3",
+        "peerDependencies": {
+          "bufferutil": "^4.0.1",
+          "utf-8-validate": ">=5.0.2"
+        },
+        "optionalPeerDependencies": [
+          "bufferutil",
+          "utf-8-validate"
+        ]
+      }
+    }
+  }
+}
