@@ -740,6 +740,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
+name = "pnpm_ecosystem"
+version = "0.1.0"
+dependencies = [
+ "indexmap",
+ "nodejs_package_json",
+ "pnpm_ecosystem",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "serde_norway",
+ "starbase_sandbox",
+]
+
+[[package]]
 name = "pori"
 version = "0.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1251,9 +1265,9 @@ checksum = "b39abd59bf32521c7f2301b52d05a6a2c975b6003521cbd0c6dc1582f0a22104"
 
 [[package]]
 name = "version_spec"
-version = "0.13.1"
+version = "0.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ac1080c6230a2ed1f2c68cf75b09153bc092f681e6d5f7ae500577457e183e34"
+checksum = "57075de6a2e1c5f19e835e9c650baf3e088ab3cfb6ba084c8fa28a83d4a615f3"
 dependencies = [
  "compact_str",
  "pest",
