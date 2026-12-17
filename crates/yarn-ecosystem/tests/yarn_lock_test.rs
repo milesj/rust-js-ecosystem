@@ -792,6 +792,53 @@ mod berry {
 
     // With and without a `?`, as older versions of Yarn didn't write it
     #[test]
+    fn from_value_is_the_same_as_from_str() {
+        let mut contents = (4..=10)
+            .map(|version| read_fixture(&format!("berry-v{version}.lock")))
+            .collect::<Vec<_>>();
+
+        // Are not strings in a value
+        contents.push(
+            r#"
+__metadata:
+  version: 6
+  cacheKey: 8
+
+"a@npm:1":
+  version: 1.0.0
+  resolution: "a@npm:1.0.0"
+  dependencies:
+    b: 2
+    c: 2.1
+    d: 1.0
+    2: ^2.0.0
+    true: ^1.0.0
+  peerDependencies:
+    react: 18
+  dependenciesMeta:
+    2:
+      optional: true
+  bin:
+    2: ./cli.js
+  checksum: abc
+  unknown: 1
+"#
+            .into(),
+        );
+
+        for content in contents {
+            let lock = YarnBerryLock::from_str(&content).unwrap();
+            let value = serde_norway::from_str::<serde_norway::Value>(&content).unwrap();
+
+            assert_eq!(
+                YarnLock::from_value(serde_json::to_value(&value).unwrap()).unwrap(),
+                YarnLock::Berry(lock.clone())
+            );
+            assert_eq!(YarnBerryLock::from_value(value).unwrap(), lock);
+        }
+    }
+
+    #[test]
     fn supports_long_keys() {
         let long_key = (0..100)
             .map(|index| format!("package-name@npm:^1.0.{index}"))

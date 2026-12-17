@@ -42,8 +42,15 @@ pub struct YarnBerryLock {
 }
 
 impl YarnBerryLock {
+    // Prefer `from_str` when possible, as `0.10` is already the number `0.1` in a value.
     pub fn from_value(value: Value) -> Result<Self, Error> {
-        serde_norway::from_value(value)
+        Self::from_serializable(&value)
+    }
+
+    // Yarn doesn't quote text that looks like a number, like ranges and the cache key,
+    // and these can only be read as strings from the source.
+    pub(crate) fn from_serializable(value: &impl serde::Serialize) -> Result<Self, Error> {
+        serde_norway::from_str(&serde_norway::to_string(value)?)
     }
 }
 

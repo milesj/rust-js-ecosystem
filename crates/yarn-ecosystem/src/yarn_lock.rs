@@ -43,7 +43,9 @@ impl YarnLock {
         } else if value.get("entries").is_some() {
             YarnZpmLock::from_value(value).map(|lock| Self::Zpm(Box::new(lock)))
         } else {
-            serde_json::from_value(value).map(Self::Berry)
+            YarnBerryLock::from_serializable(&value)
+                .map(Self::Berry)
+                .map_err(de::Error::custom)
         }
     }
 }
