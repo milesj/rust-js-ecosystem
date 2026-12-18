@@ -1,6 +1,6 @@
-use crate::FxIndexMap;
 use crate::helpers::*;
-use nodejs_package_json::{DependenciesMap, PeerDependencyMetaField, VersionProtocol};
+use js_ecosystem::{FxIndexMap, StringsMap, parse_strings, strings, strip_bom};
+use nodejs_package_json::{CatalogsMap, DependenciesMap, PeerDependencyMetaField, VersionProtocol};
 use rustc_hash::FxHashMap;
 use serde::de::value::{MapAccessDeserializer, SeqAccessDeserializer};
 use serde::de::{MapAccess, SeqAccess, Visitor};
@@ -14,16 +14,15 @@ use std::str::FromStr;
 // https://pnpm.io/pnpm-workspace_yaml
 // https://pnpm.io/settings
 
-pub type CatalogsMap = BTreeMap<String, DependenciesMap<VersionProtocol>>;
 pub type OverridesMap = FxIndexMap<String, VersionProtocol>;
 pub type RegistriesMap = FxIndexMap<String, RegistryField>;
 
 fn catalogs<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<CatalogsMap>, D::Error> {
-    Option::<BTreeMap<String, SpecifiersMap>>::deserialize(deserializer)?
+    Option::<BTreeMap<String, StringsMap>>::deserialize(deserializer)?
         .map(|catalogs| {
             catalogs
                 .into_iter()
-                .map(|(name, catalog)| into_specifiers(catalog).map(|catalog| (name, catalog)))
+                .map(|(name, catalog)| parse_strings(catalog).map(|catalog| (name, catalog)))
                 .collect()
         })
         .transpose()
@@ -120,7 +119,7 @@ impl CatalogField {
 impl<'de> Deserialize<'de> for CatalogField {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let field = NestedSpecifiers::deserialize(deserializer, "entries")?;
-        let entries = into_specifiers(field.specifiers)?;
+        let entries = parse_strings(field.specifiers)?;
 
         Ok(match field.options {
             Some(mut options) => Self::Config(CatalogConfig {
@@ -176,7 +175,7 @@ impl OverridesField {
 impl<'de> Deserialize<'de> for OverridesField {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let field = NestedSpecifiers::deserialize(deserializer, "rules")?;
-        let rules = into_specifiers(field.specifiers)?;
+        let rules = parse_strings(field.specifiers)?;
 
         Ok(match field.options {
             Some(mut options) => Self::Config(OverridesConfig {
@@ -249,7 +248,7 @@ pub struct PackageConfig {
 
     #[serde(
         default,
-        deserialize_with = "specifiers",
+        deserialize_with = "strings",
         skip_serializing_if = "Option::is_none"
     )]
     pub overrides: Option<OverridesMap>,
@@ -273,21 +272,21 @@ pub struct PackageConfig {
 pub struct PackageExtensionField {
     #[serde(
         default,
-        deserialize_with = "specifiers",
+        deserialize_with = "strings",
         skip_serializing_if = "Option::is_none"
     )]
     pub dependencies: Option<DependenciesMap<VersionProtocol>>,
 
     #[serde(
         default,
-        deserialize_with = "specifiers",
+        deserialize_with = "strings",
         skip_serializing_if = "Option::is_none"
     )]
     pub optional_dependencies: Option<DependenciesMap<VersionProtocol>>,
 
     #[serde(
         default,
-        deserialize_with = "specifiers",
+        deserialize_with = "strings",
         skip_serializing_if = "Option::is_none"
     )]
     pub peer_dependencies: Option<DependenciesMap<VersionProtocol>>,

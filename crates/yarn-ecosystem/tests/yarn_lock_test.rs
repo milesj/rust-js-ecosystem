@@ -411,6 +411,39 @@ mod classic {
         );
     }
 
+    // Bun can resolve the same descriptor to multiple versions
+    #[test]
+    fn keeps_duplicate_entries() {
+        let lock = parse_classic(
+            "\"@fastify/busboy@^2.0.0\":\n  version \"2.0.0\"\n  integrity sha512-a\n\nb@^1.0.0:\n  version \"1.0.0\"\n\n\"@fastify/busboy@^2.0.0\":\n  version \"2.1.0\"\n  integrity sha512-b\n",
+        );
+        let busboy = key("@fastify/busboy@^2.0.0");
+
+        assert_eq!(
+            lock.entries.keys().cloned().collect::<Vec<_>>(),
+            [busboy.clone(), key("b@^1.0.0")]
+        );
+        assert_eq!(lock.entries[&busboy].version, version("2.0.0"));
+        assert_eq!(
+            lock.duplicate_entries,
+            [(
+                busboy,
+                YarnClassicEntry {
+                    version: version("2.1.0"),
+                    integrity: Some("sha512-b".into()),
+                    ..Default::default()
+                }
+            )]
+        );
+
+        // Only kept when serialized to text
+        let json = serde_json::to_string(&lock).unwrap();
+        let from_json = serde_json::from_str::<YarnClassicLock>(&json).unwrap();
+
+        assert_eq!(from_json.entries, lock.entries);
+        assert_eq!(from_json.duplicate_entries, lock.duplicate_entries);
+    }
+
     #[test]
     fn parses_header_versions() {
         let lock = parse_classic(
@@ -791,6 +824,53 @@ mod berry {
     }
 
     // With and without a `?`, as older versions of Yarn didn't write it
+    #[test]
+    fn from_value_is_the_same_as_from_str() {
+        let mut contents = (4..=10)
+            .map(|version| read_fixture(&format!("berry-v{version}.lock")))
+            .collect::<Vec<_>>();
+
+        // Are not strings in a value
+        contents.push(
+            r#"
+__metadata:
+  version: 6
+  cacheKey: 8
+
+"a@npm:1":
+  version: 1.0.0
+  resolution: "a@npm:1.0.0"
+  dependencies:
+    b: 2
+    c: 2.1
+    d: 1.0
+    2: ^2.0.0
+    true: ^1.0.0
+  peerDependencies:
+    react: 18
+  dependenciesMeta:
+    2:
+      optional: true
+  bin:
+    2: ./cli.js
+  checksum: abc
+  unknown: 1
+"#
+            .into(),
+        );
+
+        for content in contents {
+            let lock = YarnBerryLock::from_str(&content).unwrap();
+            let value = serde_norway::from_str::<serde_norway::Value>(&content).unwrap();
+
+            assert_eq!(
+                YarnLock::from_value(serde_json::to_value(&value).unwrap()).unwrap(),
+                YarnLock::Berry(lock.clone())
+            );
+            assert_eq!(YarnBerryLock::from_value(value).unwrap(), lock);
+        }
+    }
+
     #[test]
     fn supports_long_keys() {
         let long_key = (0..100)

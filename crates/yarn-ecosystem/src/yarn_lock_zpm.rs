@@ -1,9 +1,9 @@
-use crate::FxIndexMap;
 use crate::descriptor::{YarnDescriptor, YarnLocator, YarnLockKey};
-use crate::helpers::{lenient, strip_bom};
-use crate::yarn_lock::{BinMap, YarnLockMetadata};
+use crate::yarn_lock::YarnLockMetadata;
+use js_ecosystem::{FxIndexMap, lenient, strip_bom};
 use nodejs_package_json::{
-    DependenciesMap, EnginesMap, OneOrMany, PeerDependencyMetaField, VersionProtocol,
+    BinMap, CatalogsMap, DependenciesMap, EnginesMap, OneOrMany, PackageVersion,
+    PeerDependencyMetaField, VersionProtocol,
 };
 use rustc_hash::FxHashMap;
 use serde::Deserialize;
@@ -86,7 +86,7 @@ pub struct YarnZpmProject {
 
     // Keyed by catalog name, in which `default` is for `catalog:`
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub catalogs: Option<BTreeMap<String, DependenciesMap<VersionProtocol>>>,
+    pub catalogs: Option<CatalogsMap>,
 
     // The `resolutions` in the root `package.json`, in which a `-` removes the dependency
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -158,21 +158,12 @@ pub struct YarnZpmEntry {
 pub struct YarnZpmResolution {
     pub resolution: YarnLocator,
 
-    #[cfg(feature = "protocols")]
     #[serde(
         default,
         deserialize_with = "lenient",
         skip_serializing_if = "Option::is_none"
     )]
-    pub version: Option<nodejs_package_json::Version>,
-
-    #[cfg(not(feature = "protocols"))]
-    #[serde(
-        default,
-        deserialize_with = "lenient",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub version: Option<String>,
+    pub version: Option<PackageVersion>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
     pub requirements: Option<YarnZpmRequirements>,

@@ -1,0 +1,17 @@
+[package]
+name = "js_ecosystem"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Shared utilities for parsing files in the JavaScript ecosystem."
+repository = "https://github.com/milesj/rust-js-ecosystem"
+
+[dependencies]
+indexmap = { workspace = true, features = ["serde"] }
+rustc-hash = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+serde = { workspace = true, features = ["derive"] }
+serde_norway = { workspace = true }

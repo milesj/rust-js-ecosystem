@@ -1,7 +1,7 @@
-use crate::protocols::VersionProtocol;
-use crate::{FxIndexMap, import_export::*};
+use crate::import_export::*;
+use crate::protocols::{PackageVersion, VersionProtocol};
+use js_ecosystem::{FxIndexMap, lenient};
 use rustc_hash::FxHashMap;
-use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -13,22 +13,24 @@ use std::path::PathBuf;
 // far too many packages out there, many with invalid fields,
 // values, or types, that would fail the serde process.
 
+pub type BinMap = FxIndexMap<String, PathBuf>;
+pub type CatalogsMap = BTreeMap<String, DependenciesMap<VersionProtocol>>;
 pub type DependenciesMap<T> = BTreeMap<String, T>;
 pub type EnginesMap = FxIndexMap<String, VersionProtocol>;
 pub type ScriptsMap = FxIndexMap<String, String>;
 
-// A field that has an unexpected value or shape is skipped, instead of failing
-// the whole `package.json`, as package managers ignore most fields they don't use.
-fn lenient<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+// Same as `lenient`, but `null` is a valid value for exports, so is kept.
+fn lenient_exports<'de, D>(deserializer: D) -> Result<Option<ImportExportField>, D::Error>
 where
     D: Deserializer<'de>,
-    T: DeserializeOwned,
 {
     let value = serde_json::Value::deserialize(deserializer)?;
 
     Ok(serde_json::from_value(value).ok())
 }
 
+// A field that has an unexpected value or shape is skipped, instead of failing
+// the whole `package.json`, as package managers ignore most fields they don't use.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
 #[serde(rename_all = "camelCase")]
@@ -40,21 +42,12 @@ pub struct PackageJson {
     )]
     pub name: Option<String>,
 
-    #[cfg(feature = "protocols")]
     #[serde(
         default,
         deserialize_with = "lenient",
         skip_serializing_if = "Option::is_none"
     )]
-    pub version: Option<version_spec::Version>,
-
-    #[cfg(not(feature = "protocols"))]
-    #[serde(
-        default,
-        deserialize_with = "lenient",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub version: Option<String>,
+    pub version: Option<PackageVersion>,
 
     #[serde(
         default,
@@ -102,7 +95,7 @@ pub struct PackageJson {
 
     #[serde(
         default,
-        deserialize_with = "lenient",
+        deserialize_with = "lenient_exports",
         skip_serializing_if = "Option::is_none"
     )]
     pub exports: Option<ImportExportField>,
@@ -206,12 +199,28 @@ pub struct PackageJson {
         deserialize_with = "lenient",
         skip_serializing_if = "Option::is_none"
     )]
-    pub catalogs: Option<BTreeMap<String, DependenciesMap<VersionProtocol>>>,
+    pub catalogs: Option<CatalogsMap>,
 
     // For all other fields we don't want to explicitly support,
     // but consumers may want to access for some reason
     #[serde(flatten)]
     pub other_fields: FxHashMap<String, serde_json::Value>,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[cfg_attr(feature = "serialize", derive(serde::Serialize))]
+#[serde(untagged)]
+pub enum BinField {
+    Path(PathBuf),
+    Map(BinMap),
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[cfg_attr(feature = "serialize", derive(serde::Serialize))]
+#[serde(untagged)]
+pub enum BundleDependenciesField {
+    All(bool),
+    List(Vec<String>),
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -259,7 +268,7 @@ pub enum WorkspacesField {
         catalog: Option<DependenciesMap<VersionProtocol>>,
 
         #[serde(skip_serializing_if = "Option::is_none")]
-        catalogs: Option<BTreeMap<String, DependenciesMap<VersionProtocol>>>,
+        catalogs: Option<CatalogsMap>,
 
         #[serde(default)]
         packages: Vec<String>,

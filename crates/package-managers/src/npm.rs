@@ -1,8 +1,9 @@
-use crate::LockfileDependency;
-use package_lock_json_parser::parse;
-use rustc_hash::FxHashMap;
+use crate::{LockfileDependency, merge_dependencies, parse_version};
+use js_ecosystem::split_name;
+use npm_ecosystem::PackageLockDependenciesMap;
+use std::str::FromStr;
 
-pub use package_lock_json_parser::PackageLockJsonError;
+pub type PackageLockJsonError = serde_json::Error;
 
 pub struct PackageLockJson;
 
@@ -10,60 +11,71 @@ impl PackageLockJson {
     pub fn parse<T: AsRef<str>>(
         content: T,
     ) -> Result<Vec<LockfileDependency>, PackageLockJsonError> {
-        let data = parse(content.as_ref())?;
+        let lock = npm_ecosystem::PackageLockJson::from_str(content.as_ref())?;
+        let mut deps = vec![];
 
-        // v1
-        if let Some(entries) = data.packages {
-            return Ok(entries
-                .into_iter()
-                .map(|(name, entry)| {
-                    let mut dependencies = FxHashMap::default();
+        // v2 also has `dependencies`, but with less information
+        if let Some(packages) = lock.packages {
+            for (path, package) in packages {
+                // The root, and links to a workspace, which has its own entry
+                if path.is_empty() || package.link == Some(true) {
+                    continue;
+                }
 
-                    if let Some(prod_deps) = entry.dependencies {
-                        dependencies.extend(prod_deps);
-                    }
-
-                    if let Some(dev_deps) = entry.dev_dependencies {
-                        dependencies.extend(dev_deps);
-                    }
-
-                    LockfileDependency {
-                        name: entry.name.unwrap_or(name),
-                        version: if entry.version.is_empty() {
-                            None
-                        } else {
-                            Some(entry.version.to_owned())
-                        },
-                        integrity: entry.integrity,
-                        dependencies,
-                    }
-                })
-                .collect());
+                deps.push(LockfileDependency {
+                    name: package.name.unwrap_or_else(|| name_from_path(&path)),
+                    version: package.version.and_then(parse_version),
+                    integrity: package.integrity,
+                    dependencies: merge_dependencies([
+                        package.dependencies,
+                        package.dev_dependencies,
+                        package.optional_dependencies,
+                    ]),
+                });
+            }
+        } else if let Some(dependencies) = lock.dependencies {
+            parse_v1(dependencies, &mut deps);
         }
 
-        // v1
-        if let Some(entries) = data.dependencies {
-            return Ok(entries
-                .into_iter()
-                .map(|(name, entry)| LockfileDependency {
-                    name,
-                    version: if entry.version.is_empty() {
-                        None
-                    } else {
-                        Some(entry.version.to_owned())
-                    },
-                    integrity: entry.integrity,
-                    dependencies: FxHashMap::from_iter(
-                        entry
-                            .dependencies
-                            .unwrap_or_default()
-                            .into_iter()
-                            .map(|(k, v)| (k, v.version)),
-                    ),
-                })
-                .collect());
-        }
+        Ok(deps)
+    }
+}
 
-        Ok(vec![])
+fn parse_v1(dependencies: PackageLockDependenciesMap, deps: &mut Vec<LockfileDependency>) {
+    for (name, dependency) in dependencies {
+        let version = dependency.version.map(|version| version.to_string());
+
+        // Is the only place with the actual name, like `npm:name@1.2.3`
+        let (name, version) = match version
+            .as_deref()
+            .and_then(|version| split_name(version.strip_prefix("npm:")?))
+        {
+            Some((name, version)) => (name.to_owned(), Some(version.to_owned())),
+            None => (name, version),
+        };
+
+        deps.push(LockfileDependency {
+            name,
+            version: version.and_then(parse_version),
+            integrity: dependency.integrity,
+            dependencies: merge_dependencies([dependency.requires]),
+        });
+
+        // Copies in the `node_modules` of this package
+        if let Some(dependencies) = dependency.dependencies {
+            parse_v1(dependencies, deps);
+        }
+    }
+}
+
+// The name is only in the lockfile when it's not the same as the folder, like
+// `node_modules/@scope/name`, `node_modules/a/node_modules/b`, or `packages/a`.
+fn name_from_path(path: &str) -> String {
+    let mut folders = path.rsplit('/');
+    let name = folders.next().unwrap_or(path);
+
+    match folders.next() {
+        Some(scope) if scope.starts_with('@') => format!("{scope}/{name}"),
+        _ => name.to_owned(),
     }
 }

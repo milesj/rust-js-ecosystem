@@ -610,6 +610,16 @@ fn from_value_is_the_same_as_from_str() {
 }
 
 #[test]
+fn supports_byte_order_marks() {
+    let content = read_fixture("v2.json");
+
+    assert_eq!(
+        PackageLockJson::from_str(&format!("\u{feff}{content}")).unwrap(),
+        PackageLockJson::from_str(&content).unwrap()
+    );
+}
+
+#[test]
 fn keeps_the_order_of_packages() {
     let lock = PackageLockJson::from_str(
         r#"{ "packages": { "node_modules/b": {}, "node_modules/B": {}, "node_modules/a": {} } }"#,

@@ -9,11 +9,13 @@ use nodejs_package_managers::{PackageManager, pnpm::PnpmWorkspaceYaml};
 use petgraph::Direction;
 use petgraph::graph::DiGraph;
 use petgraph::visit::EdgeRef;
-use starbase_utils::{glob, json, yaml};
+use starbase_utils::yaml::YamlError;
+use starbase_utils::{fs, glob, json};
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::collections::btree_map::Entry;
 use std::path::{Path, PathBuf};
+use std::str::FromStr;
 
 pub type PackageGraphType = DiGraph<String, DependencyType>;
 
@@ -53,9 +55,15 @@ impl PackageGraph {
             let ws_file = root.join("pnpm-workspace.yaml");
 
             if ws_file.exists() {
-                let ws: PnpmWorkspaceYaml = yaml::read_file(ws_file)?;
+                let ws =
+                    PnpmWorkspaceYaml::from_str(&fs::read_file(&ws_file)?).map_err(|error| {
+                        YamlError::ReadFile {
+                            path: ws_file,
+                            error: Box::new(error),
+                        }
+                    })?;
 
-                package_globs = ws.packages;
+                package_globs = ws.packages.unwrap_or_default();
             }
         } else if let Some(workspaces) = &root_manifest.workspaces {
             package_globs = match workspaces {

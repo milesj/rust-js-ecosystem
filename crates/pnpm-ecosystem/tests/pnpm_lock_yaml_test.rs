@@ -6,6 +6,8 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::str::FromStr;
 
+const GIT_COMMIT: &str = "2b42a57a945f19f8ffab8ecbd2021fdc2c58ee22";
+const GIT_REPO: &str = "https://github.com/RexSkz/test-git-subfolder-fetch.git";
 const IS_NUMBER_COMMIT: &str = "98e8ff1da1a89f93d1397a24d7413ed15421c139";
 const IS_NUMBER_TARBALL: &str = "https://codeload.github.com/jonschlinkert/is-number/tar.gz/98e8ff1da1a89f93d1397a24d7413ed15421c139";
 const PATCH_HASH: &str = "ca6ba8f2da863ffdf6bac284dfe936c068ca261001aac5921eac73a351b0f506";
@@ -13,7 +15,8 @@ const REACT_17_INTEGRITY: &str = "sha512-gnhPt75i/dq/z3/6q/0asP78D0u592D5L1pd7M8
 
 // These fixtures are the same project, written by the latest pnpm version that uses
 // each lockfile version (besides v5.3, which is pnpm 6.0). In v9.0 and v13.0, the project
-// also uses catalogs and config dependencies.
+// also uses catalogs and config dependencies. The `nub.lock` is written by Nub 0.7.4, and
+// the project also has a package that is in a folder of a Git repository.
 fn read_fixture(name: &str) -> String {
     fs::read_to_string(locate_fixture("pnpm-lock").join(name)).unwrap()
 }
@@ -183,6 +186,7 @@ fn is_same_when_serialized() {
         "v6.0.yaml",
         "v9.0.yaml",
         "v13.0.yaml",
+        "nub.lock",
     ] {
         assert_same_when_serialized(name);
     }
@@ -586,6 +590,80 @@ mod v13 {
     }
 }
 
+mod nub {
+    use super::*;
+
+    #[test]
+    fn parses() {
+        let lock = parse_fixture("nub.lock");
+
+        assert_eq!(
+            lock.lockfile_version,
+            LockfileVersionField::String("9.0".into())
+        );
+        assert_eq!(lock.env_lockfile, None);
+        assert!(lock.other_fields.is_empty());
+        assert_eq!(
+            lock.patched_dependencies,
+            Some(BTreeMap::from_iter([(
+                "is-even@1.0.0".into(),
+                PatchedDependencyField::Config(PatchedDependency {
+                    hash: PATCH_HASH.into(),
+                    path: "patches/is-even.patch".into(),
+                })
+            )]))
+        );
+
+        let importers = lock.importers.as_ref().unwrap();
+
+        assert_eq!(
+            importers.keys().collect::<Vec<_>>(),
+            [".", "packages/a", "packages/b"]
+        );
+        assert_eq!(
+            importers["."].dependencies.as_ref().unwrap()["react"],
+            dependency("catalog:", "17.0.2")
+        );
+
+        assert_packages(&lock, |name, version| format!("{name}@{version}"));
+    }
+
+    #[test]
+    fn supports_aliases() {
+        let lock = parse_fixture("nub.lock");
+        let importers = lock.importers.as_ref().unwrap();
+        let packages = lock.packages.as_ref().unwrap();
+
+        // Keyed by the alias, while pnpm is `left-pad@1.3.0` for both
+        assert_eq!(
+            importers["."].dependencies.as_ref().unwrap()["left-pad-alias"],
+            dependency("npm:left-pad@1.3.0", "1.3.0")
+        );
+        assert_eq!(
+            packages["left-pad-alias@1.3.0"].other_fields["aliasOf"],
+            json!("left-pad")
+        );
+        assert!(!packages.contains_key("left-pad@1.3.0"));
+    }
+
+    #[test]
+    fn supports_git_hosted_packages() {
+        let lock = parse_fixture("nub.lock");
+        let packages = lock.packages.as_ref().unwrap();
+
+        assert_eq!(
+            packages[&format!("@my-namespace/simple-shared-data@{GIT_REPO}#{GIT_COMMIT}&path:/packages/simple-shared-data")].resolution,
+            Some(ResolutionField::Git(GitResolution {
+                repo: GIT_REPO.into(),
+                commit: GIT_COMMIT.into(),
+                git_hosted: Some(true),
+                path: Some("/packages/simple-shared-data".into()),
+                integrity: Some("sha512-nLea9L6GNZO2gNiodtHv2AHKGn1mZAdHZiMEqmDR/qwHsqxg+uKYnDBH9rE7grDeCHoL2ViNfGvAUyk95lufaA==".into()),
+            }))
+        );
+    }
+}
+
 mod documents {
     use super::*;
 
@@ -739,11 +817,11 @@ mod packages {
     fn supports_bundled_dependencies() {
         assert_eq!(
             parse_package(json!({ "bundledDependencies": true })).bundled_dependencies,
-            Some(BundledDependenciesField::All(true))
+            Some(BundleDependenciesField::All(true))
         );
         assert_eq!(
             parse_package(json!({ "bundledDependencies": ["a"] })).bundled_dependencies,
-            Some(BundledDependenciesField::List(vec!["a".into()]))
+            Some(BundleDependenciesField::List(vec!["a".into()]))
         );
     }
 
@@ -776,6 +854,7 @@ mod packages {
             ResolutionField::Git(GitResolution {
                 repo: "git@github.com:owner/repo.git".into(),
                 commit: IS_NUMBER_COMMIT.into(),
+                git_hosted: None,
                 path: Some("packages/a".into()),
                 integrity: None,
             })

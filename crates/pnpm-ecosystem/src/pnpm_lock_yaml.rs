@@ -1,8 +1,8 @@
-use crate::FxIndexMap;
-use crate::helpers::{StringOrMap, lenient, strip_bom};
+use crate::helpers::StringOrMap;
+use js_ecosystem::{FxIndexMap, lenient, strip_bom};
 use nodejs_package_json::{
-    DependenciesMap, DependencyMetaField, EnginesMap, OneOrMany, PeerDependencyMetaField,
-    VersionProtocol,
+    BinField, BundleDependenciesField, DependenciesMap, DependencyMetaField, EnginesMap, OneOrMany,
+    PackageVersion, PeerDependencyMetaField, VersionProtocol,
 };
 use rustc_hash::FxHashMap;
 use serde::de::{self, DeserializeOwned, IntoDeserializer, Visitor};
@@ -19,7 +19,6 @@ use std::str::FromStr;
 // https://pnpm.io/lockfile-format
 // https://github.com/pnpm/pnpm/tree/main/pnpm/crates/lockfile
 
-pub type BinMap = FxIndexMap<String, PathBuf>;
 pub type PnpmLockCatalogsMap = BTreeMap<String, DependenciesMap<PnpmLockSpecifierField>>;
 pub type PnpmLockImportersMap = FxIndexMap<String, PnpmLockImporter>;
 pub type PnpmLockOverridesMap = FxIndexMap<String, VersionProtocol>;
@@ -35,6 +34,9 @@ pub type PnpmLockSnapshotsMap = FxIndexMap<String, PnpmLockSnapshot>;
 //  13.0       - pnpm 13, `importers` is now `projects`, the root fields are in `settings`,
 //               `snapshots` are in `packages`, and values that can be inferred are omitted.
 //               Written as JSON with trailing commas, which is also valid YAML
+//
+// Also supports `nub.lock`, which is the same as v9.0, besides a few differences
+// (an alias is keyed by its own name, and the package it's for is in `aliasOf`).
 //
 // Not for the `shrinkwrap.yaml` format, which is from before pnpm 3.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
@@ -299,7 +301,7 @@ pub struct PnpmLockSettings {
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
 #[serde(from = "StringOrMap<PatchedDependency>", untagged)]
 pub enum PatchedDependencyField {
-    // pnpm 7 - 10
+    // pnpm 7 - 10, and nub
     Config(PatchedDependency),
     Hash(String),
 }
@@ -475,22 +477,12 @@ pub struct PnpmLockPackage {
     pub name: Option<String>,
 
     // Only defined when not in the key
-    #[cfg(feature = "protocols")]
     #[serde(
         default,
         deserialize_with = "lenient",
         skip_serializing_if = "Option::is_none"
     )]
-    pub version: Option<nodejs_package_json::Version>,
-
-    // Only defined when not in the key
-    #[cfg(not(feature = "protocols"))]
-    #[serde(
-        default,
-        deserialize_with = "lenient",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub version: Option<String>,
+    pub version: Option<PackageVersion>,
 
     #[serde(
         default,
@@ -539,7 +531,7 @@ pub struct PnpmLockPackage {
         deserialize_with = "lenient",
         skip_serializing_if = "Option::is_none"
     )]
-    pub bundled_dependencies: Option<BundledDependenciesField>,
+    pub bundled_dependencies: Option<BundleDependenciesField>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
     pub peer_dependencies: Option<DependenciesMap<PnpmLockSpecifierField>>,
@@ -619,14 +611,6 @@ pub struct PnpmLockSnapshot {
     pub other_fields: FxHashMap<String, serde_json::Value>,
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq)]
-#[cfg_attr(feature = "serialize", derive(serde::Serialize))]
-#[serde(untagged)]
-pub enum BundledDependenciesField {
-    All(bool),
-    List(Vec<String>),
-}
-
 // Where a package is from, which is determined by the `type` field.
 #[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
@@ -690,14 +674,6 @@ pub struct BinaryResolution {
     pub prefix: Option<PathBuf>,
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq)]
-#[cfg_attr(feature = "serialize", derive(serde::Serialize))]
-#[serde(untagged)]
-pub enum BinField {
-    Path(PathBuf),
-    Map(BinMap),
-}
-
 #[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
 pub struct CustomResolution {
@@ -719,10 +695,15 @@ pub struct DirectoryResolution {
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
 #[cfg_attr(feature = "serialize", serde(tag = "type", rename = "git"))]
+#[serde(rename_all = "camelCase")]
 pub struct GitResolution {
     pub repo: String,
 
     pub commit: String,
+
+    // Nub only, as pnpm only defines this for tarballs
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub git_hosted: Option<bool>,
 
     // The folder in the repository
     #[serde(skip_serializing_if = "Option::is_none")]

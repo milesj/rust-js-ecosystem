@@ -7,8 +7,8 @@ description = "Shapes and parsers for pnpm files, like pnpm-lock.yaml and pnpm-w
 repository = "https://github.com/milesj/rust-js-ecosystem"
 
 [dependencies]
+js_ecosystem = { version = "0.1.0", path = "../js-ecosystem" }
 nodejs_package_json = { version = "0.5.0", path = "../package-json" }
-indexmap = { workspace = true, features = ["serde"] }
 rustc-hash = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true, features = ["preserve_order"] }

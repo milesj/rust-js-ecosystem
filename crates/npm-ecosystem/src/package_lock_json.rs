@@ -1,11 +1,10 @@
-use crate::FxIndexMap;
+use js_ecosystem::{FxIndexMap, lenient, strip_bom};
 use nodejs_package_json::{
-    DependenciesMap, EnginesMap, OneOrMany, PeerDependencyMetaField, VersionProtocol,
-    WorkspacesField,
+    BinField, BundleDependenciesField, DependenciesMap, EnginesMap, OneOrMany, PackageVersion,
+    PeerDependencyMetaField, VersionProtocol, WorkspacesField,
 };
 use rustc_hash::FxHashMap;
-use serde::de::DeserializeOwned;
-use serde::{Deserialize, Deserializer};
+use serde::Deserialize;
 use std::path::PathBuf;
 use std::str::FromStr;
 
@@ -14,22 +13,8 @@ use std::str::FromStr;
 // https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json
 // https://github.com/npm/cli/blob/latest/workspaces/arborist/lib/shrinkwrap.js
 
-pub type BinMap = FxIndexMap<String, PathBuf>;
 pub type PackageLockDependenciesMap = FxIndexMap<String, PackageLockDependency>;
 pub type PackageLockPackagesMap = FxIndexMap<String, PackageLockPackage>;
-
-// Most fields are copied as-is from the `package.json` of a third-party package,
-// so a field that has an unexpected value or shape is skipped, instead of failing
-// the whole lockfile.
-fn lenient<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
-where
-    D: Deserializer<'de>,
-    T: DeserializeOwned,
-{
-    let value = serde_json::Value::deserialize(deserializer)?;
-
-    Ok(serde_json::from_value(value).unwrap_or_default())
-}
 
 // Supports all lockfile versions, as they only differ in which fields are present:
 //
@@ -52,21 +37,12 @@ pub struct PackageLockJson {
     )]
     pub name: Option<String>,
 
-    #[cfg(feature = "protocols")]
     #[serde(
         default,
         deserialize_with = "lenient",
         skip_serializing_if = "Option::is_none"
     )]
-    pub version: Option<nodejs_package_json::Version>,
-
-    #[cfg(not(feature = "protocols"))]
-    #[serde(
-        default,
-        deserialize_with = "lenient",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub version: Option<String>,
+    pub version: Option<PackageVersion>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lockfile_version: Option<u32>,
@@ -119,11 +95,13 @@ impl FromStr for PackageLockJson {
     type Err = serde_json::Error;
 
     fn from_str(value: &str) -> Result<Self, Self::Err> {
-        serde_json::from_str(value)
+        serde_json::from_str(strip_bom(value))
     }
 }
 
-// An entry in `packages`, for lockfile v2 and above.
+// An entry in `packages`, for lockfile v2 and above. Most fields are copied as-is from
+// the `package.json` of a third-party package, so are skipped when they have an unexpected
+// value or shape, instead of failing the whole lockfile.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
 #[serde(rename_all = "camelCase")]
@@ -136,21 +114,12 @@ pub struct PackageLockPackage {
     )]
     pub name: Option<String>,
 
-    #[cfg(feature = "protocols")]
     #[serde(
         default,
         deserialize_with = "lenient",
         skip_serializing_if = "Option::is_none"
     )]
-    pub version: Option<nodejs_package_json::Version>,
-
-    #[cfg(not(feature = "protocols"))]
-    #[serde(
-        default,
-        deserialize_with = "lenient",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub version: Option<String>,
+    pub version: Option<PackageVersion>,
 
     // Registry URL, tarball URL, git URL with commit, or the target path of a link
     #[serde(
@@ -491,22 +460,6 @@ pub struct PackageLockDependency {
     // but consumers may want to access for some reason
     #[serde(flatten)]
     pub other_fields: FxHashMap<String, serde_json::Value>,
-}
-
-#[derive(Clone, Debug, Deserialize, PartialEq)]
-#[cfg_attr(feature = "serialize", derive(serde::Serialize))]
-#[serde(untagged)]
-pub enum BinField {
-    Path(PathBuf),
-    Map(BinMap),
-}
-
-#[derive(Clone, Debug, Deserialize, PartialEq)]
-#[cfg_attr(feature = "serialize", derive(serde::Serialize))]
-#[serde(untagged)]
-pub enum BundleDependenciesField {
-    All(bool),
-    List(Vec<String>),
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]

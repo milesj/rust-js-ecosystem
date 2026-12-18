@@ -7,7 +7,7 @@ description = "Shapes for Node.js package.json."
 repository = "https://github.com/milesj/rust-js-ecosystem"
 
 [dependencies]
-indexmap = { workspace = true, features = ["serde"] }
+js_ecosystem = { version = "0.1.0", path = "../js-ecosystem" }
 miette = { workspace = true, optional = true }
 rustc-hash = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
@@ -20,6 +20,7 @@ version_spec = { workspace = true, optional = true }
 
 [dev-dependencies]
 nodejs_package_json = { path = ".", features = ["protocols", "serialize"] }
+indexmap = { workspace = true }
 starbase_sandbox = { workspace = true }
 
 [features]

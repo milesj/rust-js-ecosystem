@@ -1,4 +1,4 @@
-use crate::FxIndexMap;
+use js_ecosystem::FxIndexMap;
 use serde::Deserialize;
 use std::fmt;
 

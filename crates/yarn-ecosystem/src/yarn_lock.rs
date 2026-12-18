@@ -1,17 +1,13 @@
-use crate::FxIndexMap;
-use crate::helpers::{string_or_number, strip_bom};
 use crate::yarn_lock_berry::YarnBerryLock;
 use crate::yarn_lock_classic::YarnClassicLock;
 use crate::yarn_lock_classic_parser::YarnClassicLockError;
 use crate::yarn_lock_zpm::YarnZpmLock;
+use js_ecosystem::strip_bom;
 use rustc_hash::FxHashMap;
 use serde::de;
 use serde::{Deserialize, Deserializer};
-use std::path::PathBuf;
 use std::str::FromStr;
 use thiserror::Error;
-
-pub type BinMap = FxIndexMap<String, PathBuf>;
 
 #[derive(Debug, Error)]
 pub enum YarnLockError {
@@ -47,7 +43,9 @@ impl YarnLock {
         } else if value.get("entries").is_some() {
             YarnZpmLock::from_value(value).map(|lock| Self::Zpm(Box::new(lock)))
         } else {
-            serde_json::from_value(value).map(Self::Berry)
+            YarnBerryLock::from_serializable(&value)
+                .map(Self::Berry)
+                .map_err(de::Error::custom)
         }
     }
 }
@@ -90,11 +88,7 @@ pub struct YarnLockMetadata {
     pub version: u32,
 
     // Berry only - The version and compression level of Yarn's cache, like `8` or `10c0`
-    #[serde(
-        default,
-        deserialize_with = "string_or_number",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub cache_key: Option<String>,
 
     // For all other fields we don't want to explicitly support,

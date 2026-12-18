@@ -7,11 +7,14 @@ description = "Helpers for npm, pnpm, yarn, and bun package managers."
 repository = "https://github.com/milesj/rust-js-ecosystem"
 
 [dependencies]
-package-lock-json-parser = "0.4.0"
+bun_ecosystem = { version = "0.1.0", path = "../bun-ecosystem" }
+js_ecosystem = { version = "0.1.0", path = "../js-ecosystem" }
+npm_ecosystem = { version = "0.1.0", path = "../npm-ecosystem" }
+pnpm_ecosystem = { version = "0.1.0", path = "../pnpm-ecosystem" }
+yarn_ecosystem = { version = "0.1.0", path = "../yarn-ecosystem" }
 rustc-hash = { workspace = true }
-serde = { workspace = true }
+serde_json = { workspace = true }
 serde_norway = { workspace = true }
-yarn-lock-parser = "0.14.0"
 
 [features]
 default = []

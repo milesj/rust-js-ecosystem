@@ -1,8 +1,11 @@
-use crate::FxIndexMap;
-use nodejs_package_json::{DependenciesMap, OneOrMany, VersionProtocol};
+use js_ecosystem::{FxIndexMap, lenient, split_name, strip_bom};
+use nodejs_package_json::{
+    BinField, CatalogsMap, DependenciesMap, OneOrMany, PackageVersion, VersionProtocol,
+    resolved_workspace,
+};
 use rustc_hash::FxHashMap;
 use serde::de::value::MapAccessDeserializer;
-use serde::de::{self, DeserializeOwned, IntoDeserializer, MapAccess, SeqAccess, Visitor};
+use serde::de::{self, IntoDeserializer, MapAccess, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer};
 use std::collections::BTreeMap;
 use std::fmt;
@@ -15,20 +18,8 @@ use std::str::FromStr;
 // https://github.com/oven-sh/bun/blob/main/packages/bun-types/bun.d.ts
 // https://github.com/oven-sh/bun/blob/main/src/install/lockfile/bun.lock.rs
 
-pub type BinMap = FxIndexMap<String, PathBuf>;
 pub type BunLockPackagesMap = FxIndexMap<String, BunLockPackage>;
 pub type BunLockWorkspacesMap = FxIndexMap<String, BunLockWorkspace>;
-
-// Skips a value that has an unexpected shape, instead of failing the whole lockfile.
-fn lenient<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
-where
-    D: Deserializer<'de>,
-    T: DeserializeOwned,
-{
-    let value = serde_json::Value::deserialize(deserializer)?;
-
-    Ok(serde_json::from_value(value).unwrap_or_default())
-}
 
 // Supports all lockfile versions, as they only differ in a few places:
 //
@@ -67,7 +58,7 @@ pub struct BunLock {
     pub catalog: Option<DependenciesMap<VersionProtocol>>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub catalogs: Option<BTreeMap<String, DependenciesMap<VersionProtocol>>>,
+    pub catalogs: Option<CatalogsMap>,
 
     // Keyed by `name@version`
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -96,7 +87,7 @@ impl FromStr for BunLock {
     fn from_str(value: &str) -> Result<Self, Self::Err> {
         // Bun always writes trailing commas, and allows comments. These are replaced
         // with spaces, so that the line and column in errors are correct.
-        let mut value = value.to_owned();
+        let mut value = strip_bom(value).to_owned();
 
         json_strip_comments::strip(&mut value).map_err(de::Error::custom)?;
 
@@ -114,22 +105,12 @@ pub struct BunLockWorkspace {
     pub name: Option<String>,
 
     // Not defined for the root
-    #[cfg(feature = "protocols")]
     #[serde(
         default,
         deserialize_with = "lenient",
         skip_serializing_if = "Option::is_none"
     )]
-    pub version: Option<nodejs_package_json::Version>,
-
-    // Not defined for the root
-    #[cfg(not(feature = "protocols"))]
-    #[serde(
-        default,
-        deserialize_with = "lenient",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub version: Option<String>,
+    pub version: Option<PackageVersion>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bin: Option<BinField>,
@@ -225,15 +206,10 @@ impl serde::Serialize for BunLockPackage {
 }
 
 fn parse_resolution<E: de::Error>(value: &str) -> Result<VersionProtocol, E> {
-    // Always a path when resolved, even for a folder that looks like a version, like `2024`
-    #[cfg(feature = "protocols")]
-    if let Some(path) = value.strip_prefix("workspace:") {
-        return Ok(VersionProtocol::Workspace(
-            nodejs_package_json::WorkspaceProtocol::File(path.into()),
-        ));
+    match value.strip_prefix("workspace:") {
+        Some(path) => Ok(resolved_workspace(path)),
+        None => VersionProtocol::deserialize(value.into_deserializer()),
     }
-
-    VersionProtocol::deserialize(value.into_deserializer())
 }
 
 struct BunLockPackageVisitor;
@@ -250,15 +226,11 @@ impl<'de> Visitor<'de> for BunLockPackageVisitor {
             return Err(de::Error::invalid_length(0, &self));
         };
 
-        // Skip the first character, as it may be a scope's `@`,
-        // while a root without a name is written as `@root:`
+        // A root without a name is written as `@root:`
         let (name, resolution) = if id.starts_with("@root:") {
             ("", &id[1..])
         } else {
-            id.char_indices()
-                .skip(1)
-                .find(|(_, ch)| *ch == '@')
-                .map(|(index, _)| (&id[..index], &id[index + 1..]))
+            split_name(&id)
                 .filter(|(_, resolution)| !resolution.is_empty())
                 .ok_or_else(|| de::Error::invalid_value(de::Unexpected::Str(&id), &self))?
         };
@@ -379,14 +351,6 @@ pub struct BunLockPackageInfo {
     // but consumers may want to access for some reason
     #[serde(flatten)]
     pub other_fields: FxHashMap<String, serde_json::Value>,
-}
-
-#[derive(Clone, Debug, Deserialize, PartialEq)]
-#[cfg_attr(feature = "serialize", derive(serde::Serialize))]
-#[serde(untagged)]
-pub enum BinField {
-    Path(PathBuf),
-    Map(BinMap),
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
