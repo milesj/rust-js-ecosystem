@@ -80,7 +80,7 @@ dependencies = [
 
 [[package]]
 name = "bun_ecosystem"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bun_ecosystem",
  "js_ecosystem",
@@ -438,7 +438,7 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
 name = "js_ecosystem"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "indexmap",
  "rustc-hash",
@@ -544,7 +544,7 @@ checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
 
 [[package]]
 name = "nodejs_package_graph"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "clean-path",
  "miette",
@@ -558,7 +558,7 @@ dependencies = [
 
 [[package]]
 name = "nodejs_package_json"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "indexmap",
  "js_ecosystem",
@@ -575,7 +575,7 @@ dependencies = [
 
 [[package]]
 name = "nodejs_package_managers"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "bun_ecosystem",
  "js_ecosystem",
@@ -605,7 +605,7 @@ checksum = "61807f77802ff30975e01f4f071c8ba10c022052f98b3294119f3e615d13e5be"
 
 [[package]]
 name = "npm_ecosystem"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "js_ecosystem",
  "nodejs_package_json",
@@ -726,7 +726,7 @@ checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "pnpm_ecosystem"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "js_ecosystem",
  "nodejs_package_json",
@@ -1175,7 +1175,7 @@ checksum = "35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f"
 
 [[package]]
 name = "typescript_tsbuildinfo"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "rustc-hash",
  "serde",
@@ -1186,7 +1186,7 @@ dependencies = [
 
 [[package]]
 name = "typescript_tsconfig_json"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "clean-path",
  "indexmap",
@@ -1332,7 +1332,7 @@ checksum = "cfe53a6657fd280eaa890a3bc59152892ffa3e30101319d168b781ed6529b049"
 
 [[package]]
 name = "yarn_ecosystem"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "js_ecosystem",
  "nodejs_package_json",
