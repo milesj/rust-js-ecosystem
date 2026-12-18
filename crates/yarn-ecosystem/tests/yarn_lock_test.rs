@@ -411,6 +411,39 @@ mod classic {
         );
     }
 
+    // Bun can resolve the same descriptor to multiple versions
+    #[test]
+    fn keeps_duplicate_entries() {
+        let lock = parse_classic(
+            "\"@fastify/busboy@^2.0.0\":\n  version \"2.0.0\"\n  integrity sha512-a\n\nb@^1.0.0:\n  version \"1.0.0\"\n\n\"@fastify/busboy@^2.0.0\":\n  version \"2.1.0\"\n  integrity sha512-b\n",
+        );
+        let busboy = key("@fastify/busboy@^2.0.0");
+
+        assert_eq!(
+            lock.entries.keys().cloned().collect::<Vec<_>>(),
+            [busboy.clone(), key("b@^1.0.0")]
+        );
+        assert_eq!(lock.entries[&busboy].version, version("2.0.0"));
+        assert_eq!(
+            lock.duplicate_entries,
+            [(
+                busboy,
+                YarnClassicEntry {
+                    version: version("2.1.0"),
+                    integrity: Some("sha512-b".into()),
+                    ..Default::default()
+                }
+            )]
+        );
+
+        // Only kept when serialized to text
+        let json = serde_json::to_string(&lock).unwrap();
+        let from_json = serde_json::from_str::<YarnClassicLock>(&json).unwrap();
+
+        assert_eq!(from_json.entries, lock.entries);
+        assert_eq!(from_json.duplicate_entries, lock.duplicate_entries);
+    }
+
     #[test]
     fn parses_header_versions() {
         let lock = parse_classic(

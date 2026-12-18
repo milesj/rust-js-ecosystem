@@ -3,8 +3,10 @@ use crate::yarn_lock_classic_parser::{YarnClassicLockError, parse_classic};
 use js_ecosystem::{FxIndexMap, lenient, strip_bom};
 use nodejs_package_json::{DependenciesMap, PackageVersion, VersionProtocol};
 use rustc_hash::FxHashMap;
+use serde::de::{MapAccess, Visitor};
 use serde::{Deserialize, Deserializer};
 use std::collections::BTreeMap;
+use std::fmt;
 use std::str::FromStr;
 
 // There's no specification, so these shapes are based on what Yarn reads and writes.
@@ -16,8 +18,7 @@ pub type YarnClassicEntriesMap = FxIndexMap<YarnLockKey, YarnClassicEntry>;
 
 // The lockfile for Yarn 1, which only has a single version, and is a custom format.
 //
-// Bun also uses this format when printing a `bun.lockb`, or for `bun install --yarn`. Since Bun
-// can resolve the same descriptor to multiple versions, only the last entry is kept for those.
+// Bun also uses this format when printing a `bun.lockb`, or for `bun install --yarn`.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct YarnClassicLock {
     // The following fields are comments, so are only defined when parsing from a string
@@ -29,11 +30,23 @@ pub struct YarnClassicLock {
 
     // Keyed by descriptors, like `name@^1.2.3`. Does not include workspaces, but Bun does
     pub entries: YarnClassicEntriesMap,
+
+    // Entries with the same key as one in `entries`, in the order they're written. Bun only,
+    // as it can resolve the same descriptor to multiple versions, but Yarn can't
+    pub duplicate_entries: Vec<(YarnLockKey, YarnClassicEntry)>,
 }
 
 impl YarnClassicLock {
     pub fn from_value(value: serde_json::Value) -> Result<Self, serde_json::Error> {
         serde_json::from_value(value)
+    }
+
+    fn insert(&mut self, key: YarnLockKey, entry: YarnClassicEntry) {
+        if self.entries.contains_key(&key) {
+            self.duplicate_entries.push((key, entry));
+        } else {
+            self.entries.insert(key, entry);
+        }
     }
 }
 
@@ -66,7 +79,7 @@ impl FromStr for YarnClassicLock {
 
             match YarnClassicEntry::deserialize(value) {
                 Ok(entry) => {
-                    lock.entries.insert(key, entry);
+                    lock.insert(key, entry);
                 }
                 Err(error) => {
                     return Err(YarnClassicLockError::Entry {
@@ -84,17 +97,49 @@ impl FromStr for YarnClassicLock {
 // Only the entries, as the other fields are comments.
 impl<'de> Deserialize<'de> for YarnClassicLock {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        Ok(Self {
-            entries: Deserialize::deserialize(deserializer)?,
-            ..Default::default()
-        })
+        deserializer.deserialize_map(YarnClassicLockVisitor)
     }
 }
 
+// Duplicates are written after all other entries, so they're only kept when serialized to text,
+// as values like `serde_json::Value` only have one of each key.
 #[cfg(feature = "serialize")]
 impl serde::Serialize for YarnClassicLock {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        self.entries.serialize(serializer)
+        use serde::ser::SerializeMap;
+
+        let mut map =
+            serializer.serialize_map(Some(self.entries.len() + self.duplicate_entries.len()))?;
+
+        for (key, entry) in &self.entries {
+            map.serialize_entry(key, entry)?;
+        }
+
+        for (key, entry) in &self.duplicate_entries {
+            map.serialize_entry(key, entry)?;
+        }
+
+        map.end()
+    }
+}
+
+struct YarnClassicLockVisitor;
+
+impl<'de> Visitor<'de> for YarnClassicLockVisitor {
+    type Value = YarnClassicLock;
+
+    fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        f.write_str("a map of entries")
+    }
+
+    fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
+        let mut lock = YarnClassicLock::default();
+
+        while let Some((key, entry)) = map.next_entry()? {
+            lock.insert(key, entry);
+        }
+
+        Ok(lock)
     }
 }
 
