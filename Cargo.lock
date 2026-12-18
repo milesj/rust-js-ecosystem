@@ -553,7 +553,7 @@ dependencies = [
  "petgraph",
  "starbase_sandbox",
  "starbase_utils",
- "thiserror 2.0.21",
+ "thiserror",
 ]
 
 [[package]]
@@ -569,7 +569,7 @@ dependencies = [
  "serde",
  "serde_json",
  "starbase_sandbox",
- "thiserror 2.0.21",
+ "thiserror",
  "version_spec",
 ]
 
@@ -577,11 +577,14 @@ dependencies = [
 name = "nodejs_package_managers"
 version = "0.4.0"
 dependencies = [
- "package-lock-json-parser",
+ "bun_ecosystem",
+ "js_ecosystem",
+ "npm_ecosystem",
+ "pnpm_ecosystem",
  "rustc-hash",
- "serde",
+ "serde_json",
  "serde_norway",
- "yarn-lock-parser",
+ "yarn_ecosystem",
 ]
 
 [[package]]
@@ -592,24 +595,6 @@ checksum = "d273983c5a657a70a3e8f2a01329822f3b8c8172b73826411a55751e404a0a4a"
 dependencies = [
  "memchr",
  "minimal-lexical",
-]
-
-[[package]]
-name = "nom"
-version = "8.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "df9761775871bdef83bee530e60050f7e54b1105350d6884eb0fb4f46c2f9405"
-dependencies = [
- "memchr",
-]
-
-[[package]]
-name = "nom-language"
-version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2de2bc5b451bfedaef92c90b8939a8fff5770bdcc1fafd6239d086aab8fa6b29"
-dependencies = [
- "nom 8.0.0",
 ]
 
 [[package]]
@@ -666,18 +651,6 @@ name = "owo-colors"
 version = "4.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "87951d615e539b79093477ecd12fd25e8870d41a7f842dfb76bbda747f971117"
-
-[[package]]
-name = "package-lock-json-parser"
-version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8707d34f4a67f9c733970b8afc7b82d8623bc0746ff17b460aa6f2ea5ef487d3"
-dependencies = [
- "serde",
- "serde_json",
- "thiserror 1.0.69",
- "tracing",
-]
 
 [[package]]
 name = "pest"
@@ -771,7 +744,7 @@ version = "0.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a4a63d338dec139f56dacc692ca63ad35a6be6a797442479b55acd611d79e906"
 dependencies = [
- "nom 7.1.3",
+ "nom",
 ]
 
 [[package]]
@@ -875,7 +848,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "60dc65c0ff1a7ae1294b0c67b9f14baf70b644404010370171787bfac1038fc0"
 dependencies = [
  "libredox",
- "thiserror 2.0.21",
+ "thiserror",
 ]
 
 [[package]]
@@ -1091,7 +1064,7 @@ dependencies = [
  "serde_json",
  "serde_norway",
  "starbase_styles",
- "thiserror 2.0.21",
+ "thiserror",
  "tracing",
  "wax",
 ]
@@ -1154,31 +1127,11 @@ checksum = "8f50febec83f5ee1df3015341d8bd429f2d1cc62bcba7ea2076759d315084683"
 
 [[package]]
 name = "thiserror"
-version = "1.0.69"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b6aaf5339b578ea85b50e080feb250a3e8ae8cfcdff9a461c9ec2904bc923f52"
-dependencies = [
- "thiserror-impl 1.0.69",
-]
-
-[[package]]
-name = "thiserror"
 version = "2.0.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e"
 dependencies = [
- "thiserror-impl 2.0.21",
-]
-
-[[package]]
-name = "thiserror-impl"
-version = "1.0.69"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4fee6c4efc90059e10f81e6d42c60a18f76588c3d74cb83a0b242a2b6c7504c1"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
+ "thiserror-impl",
 ]
 
 [[package]]
@@ -1286,7 +1239,7 @@ dependencies = [
  "pest_derive",
  "regex",
  "serde",
- "thiserror 2.0.21",
+ "thiserror",
 ]
 
 [[package]]
@@ -1316,10 +1269,10 @@ checksum = "1f8cbf8125142b9b30321ac8721f54c52fbcd6659f76cf863d5e2e38c07a3d7b"
 dependencies = [
  "const_format",
  "itertools",
- "nom 7.1.3",
+ "nom",
  "pori",
  "regex",
- "thiserror 2.0.21",
+ "thiserror",
  "walkdir",
 ]
 
@@ -1378,17 +1331,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cfe53a6657fd280eaa890a3bc59152892ffa3e30101319d168b781ed6529b049"
 
 [[package]]
-name = "yarn-lock-parser"
-version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f903203119ded2bc5e8ba635fa8f3c54bddcc174f89d2b39637cf1be5c3f0944"
-dependencies = [
- "nom 8.0.0",
- "nom-language",
- "thiserror 2.0.21",
-]
-
-[[package]]
 name = "yarn_ecosystem"
 version = "0.1.0"
 dependencies = [
@@ -1399,7 +1341,7 @@ dependencies = [
  "serde_json",
  "serde_norway",
  "starbase_sandbox",
- "thiserror 2.0.21",
+ "thiserror",
  "winnow",
  "yarn_ecosystem",
 ]
